@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity';
+import { MarqueeSpeedInput } from '../components/MarqueeSpeedInput';
 
 export const siteSettings = defineType({
   name: 'siteSettings',
@@ -80,6 +81,16 @@ export const siteSettings = defineType({
           validation: (rule) => rule.required(),
         }),
       ],
+    }),
+    defineField({
+      name: 'marqueeSpeed',
+      title: 'Kecepatan geser kartu (px/detik)',
+      type: 'number',
+      initialValue: 48,
+      description:
+        'Kecepatan baris kartu arsip proyek dan sertifikat yang bergeser sendiri di beranda. Geser slider-nya dan lihat pratinjaunya di bawah sebelum Publish. 48 = santai tapi kelihatan jalan, makin besar makin cepat. Kosong = memakai 48.',
+      validation: (rule) => rule.min(10).max(120),
+      components: { input: MarqueeSpeedInput },
     }),
     defineField({ name: 'headlineEn', title: 'Headline (Inggris, opsional)', type: 'string', description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
     defineField({ name: 'rolesEn', title: 'Peran berputar (Inggris, opsional)', type: 'array', of: [{ type: 'string' }], description: 'Untuk halaman /en/. Kosong = memakai peran Indonesia.' }),

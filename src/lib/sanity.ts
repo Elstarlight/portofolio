@@ -47,7 +47,7 @@ export function urlFor(
 const QUERY = /* groq */ `{
   "settings": *[_type == "siteSettings"][0]{
     name, headline, roles, tagline, about, location, education,
-    statusBadge, statusDetail, email,
+    statusBadge, statusDetail, email, marqueeSpeed,
     headlineEn, rolesEn, taglineEn, aboutEn, locationEn, educationEn,
     statusBadgeEn, statusDetailEn,
     "photo": photo,

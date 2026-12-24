@@ -15,6 +15,8 @@ export interface SiteSettings {
   photoSrcSet?: string;
   photoAlt?: string;
   cvUrl?: string;
+  /** Kecepatan geser kartu beranda (px/detik), diatur dari panel. */
+  marqueeSpeed?: number;
   // Versi Inggris opsional (field *En di panel); kosong = pakai teks Indonesia.
   headlineEn?: string;
   rolesEn?: string[];

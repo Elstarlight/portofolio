@@ -16,6 +16,11 @@ const data = localizeData(await getPortfolioData(), lang);
 const { settings } = data;
 const featured = data.projects.filter((p) => p.featured);
 const archive = data.projects.filter((p) => !p.featured);
+// Kecepatan geser kartu dari panel (px/detik), dijepit ke rentang aman.
+const marqueeSpeed = Math.min(
+  120,
+  Math.max(10, Number(settings.marqueeSpeed) || 48),
+);
 const allSkills = [...new Set(data.skillGroups.flatMap((g) => g.skills))];
 const stats = [
   data.projects.length,
@@ -133,7 +138,7 @@ const stats = [
     </div>
 
     <!-- Arsip: baris bergeser pelan, lengkapnya di halaman proyek -->
-    <div class="auto-scroll" data-auto-scroll aria-label={t.archiveMarqueeAria}>
+    <div class="auto-scroll" data-auto-scroll data-speed={marqueeSpeed} aria-label={t.archiveMarqueeAria}>
       <div class="auto-scroll-track">
         {
           archive.map((project) => (
@@ -204,7 +209,7 @@ const stats = [
       <p class="eyebrow">{t.certsEyebrow}</p>
       <h2>{t.certsTitle}</h2>
     </div>
-    <div class="auto-scroll" data-auto-scroll aria-label={t.certMarqueeAria}>
+    <div class="auto-scroll" data-auto-scroll data-speed={marqueeSpeed} aria-label={t.certMarqueeAria}>
       <div class="auto-scroll-track">
         {data.certificates.map((cert) => <CertCard cert={cert} lang={lang} />)}
         {
@@ -344,7 +349,11 @@ const stats = [
       // Posisi diakumulasi di variabel sendiri: menambah scrollLeft
       // <1px per frame dibulatkan browser jadi 0, barisnya diam.
       let pos = scroller.scrollLeft;
-      const SPEED = 34; // px per detik, pelan tapi kelihatan jalan
+      // px per detik dari panel (data-speed), dijepit 10–120.
+      const SPEED = Math.min(
+        120,
+        Math.max(10, Number(scroller.dataset.speed) || 48),
+      );
       const loopWidth = () => {
         const track = scroller.firstElementChild as HTMLElement | null;
         const gap = track

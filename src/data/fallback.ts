@@ -27,6 +27,7 @@ export const fallbackData: PortfolioData = {
     photoUrl:
       'https://elstarlight.github.io/Portofolio/assets/images/profile.jpg',
     photoAlt: 'Foto profil Maximillian Mikhael Prabowo',
+    marqueeSpeed: 48,
     // cvUrl sengaja kosong: tombol Unduh CV tampil setelah CV diupload di panel.
   },
 
