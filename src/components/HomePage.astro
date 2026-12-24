@@ -59,8 +59,13 @@ const stats = [
 >
   <!-- Hero -->
   <div class="hero wrap">
+    <div class="hero-aurora" aria-hidden="true">
+      <span class="aurora-blob aurora-a"></span>
+      <span class="aurora-blob aurora-b"></span>
+      <span class="aurora-blob aurora-c"></span>
+    </div>
     <div class="hero-grid">
-      <div>
+      <div class="hero-copy">
         <span class="badge">{settings.statusBadge}</span>
         <h1>{settings.name}</h1>
         <p class="role-line">
@@ -117,10 +122,15 @@ const stats = [
     </div>
   </div>
 
-  <!-- Marquee skill -->
-  <div class="marquee" aria-hidden="true">
+  <!-- Marquee skill: dua baris berlawanan arah, berhenti saat disentuh -->
+  <div class="marquee" data-skill-marquee aria-hidden="true">
     <div class="marquee-track">
       {[...allSkills, ...allSkills].map((skill) => <span>{skill} ✦</span>)}
+    </div>
+    <div class="marquee-track marquee-reverse">
+      {[...allSkills].reverse().concat([...allSkills].reverse()).map((skill) => (
+        <span>{skill} ✦</span>
+      ))}
     </div>
   </div>
 
@@ -130,7 +140,7 @@ const stats = [
       {
         stats.map((stat) => (
           <div class="stat">
-            <b>{stat.value}</b>
+            <b data-count={stat.value}>{stat.value}</b>
             <span>{stat.label}</span>
           </div>
         ))

@@ -94,7 +94,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <div id="scroll-progress" aria-hidden="true"></div>
     <header class="site-header">
       <div class="wrap">
-        <a class="logo" href={`${prefix}/`} aria-label={t.homeAria(name)}>MM<span>.</span></a>
+        <a class="logo" data-logo-egg href={`${prefix}/`} aria-label={t.homeAria(name)}>MM<span>.</span></a>
         <nav class="main-nav" aria-label={t.navAria}>
           {t.nav.map((item) => <a href={`${prefix}/#${item.hash}`}>{item.label}</a>)}
         </nav>
@@ -123,7 +123,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <div class="wrap">
         <div class="footer-grid">
           <div class="footer-brand">
-            <a class="logo" href={`${prefix}/`} aria-label={t.homeAria(name)}>MM<span>.</span></a>
+            <a class="logo" data-logo-egg href={`${prefix}/`} aria-label={t.homeAria(name)}>MM<span>.</span></a>
             <p class="footer-name">{name}</p>
             {headline && <p class="footer-headline">{headline}</p>}
             <div class="footer-meta">
@@ -218,7 +218,87 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           },
           { passive: true },
         );
-        void reducedGlobal;
+
+        // Kursor glow (desktop, kursor asli tetap terlihat) + easter egg logo.
+        // Listener global sekali; elemen glow dibuat ulang tiap halaman tampil.
+        if (!reducedGlobal && matchMedia('(pointer: fine)').matches) {
+          let glowX = innerWidth / 2, glowY = innerHeight / 2;
+          let targetX = glowX, targetY = glowY, glowRaf = 0, glowScale = 1, targetScale = 1;
+          const glowLoop = () => {
+            glowRaf = 0;
+            glowX += (targetX - glowX) * 0.16;
+            glowY += (targetY - glowY) * 0.16;
+            glowScale += (targetScale - glowScale) * 0.18;
+            const glow = document.getElementById('cursor-glow');
+            if (glow) {
+              glow.style.transform =
+                `translate(${glowX}px, ${glowY}px) translate(-50%, -50%) scale(${glowScale})`;
+            }
+            if (Math.abs(targetX - glowX) > 0.4 || Math.abs(targetY - glowY) > 0.4 ||
+                Math.abs(targetScale - glowScale) > 0.01) {
+              glowRaf = requestAnimationFrame(glowLoop);
+            }
+          };
+          addEventListener('pointermove', (event) => {
+            targetX = event.clientX; targetY = event.clientY;
+            const glow = document.getElementById('cursor-glow');
+            glow?.classList.add('on');
+            targetScale = (event.target as HTMLElement).closest?.(
+              'a, button, [data-tilt], .tech, .chip',
+            ) ? 1.7 : 1;
+            if (!glowRaf) glowRaf = requestAnimationFrame(glowLoop);
+          }, { passive: true });
+          document.documentElement.addEventListener('pointerleave', () => {
+            document.getElementById('cursor-glow')?.classList.remove('on');
+          });
+        }
+
+        // Easter egg: klik logo MM 5 kali -> confetti pixel kecil.
+        document.addEventListener('click', (event) => {
+          const logo = (event.target as HTMLElement).closest?.('[data-logo-egg]');
+          if (!logo) return;
+          let count = 0;
+          try {
+            count = Number(sessionStorage.getItem('logo-egg') || 0) + 1;
+            sessionStorage.setItem('logo-egg', String(count));
+          } catch { count = 0; }
+          if (count < 5) return;
+          event.preventDefault();
+          try { sessionStorage.removeItem('logo-egg'); } catch {}
+          logo.classList.remove('egg-wiggle');
+          void (logo as HTMLElement).offsetWidth;
+          logo.classList.add('egg-wiggle');
+          if (reducedGlobal) return;
+          const rect = logo.getBoundingClientRect();
+          const colors = ['#4ade80', '#2dd4bf', '#a3e635', '#38bdf8', '#facc15'];
+          const layer = document.createElement('div');
+          layer.className = 'confetti-layer';
+          layer.setAttribute('aria-hidden', 'true');
+          document.body.append(layer);
+          for (let i = 0; i < 46; i++) {
+            const piece = document.createElement('i');
+            const size = 5 + Math.random() * 6;
+            piece.style.width = `${size}px`;
+            piece.style.height = `${size * (Math.random() > 0.5 ? 1 : 0.45)}px`;
+            piece.style.background = colors[i % colors.length];
+            piece.style.left = `${rect.left + rect.width / 2}px`;
+            piece.style.top = `${rect.top + rect.height / 2}px`;
+            layer.append(piece);
+            const angle = Math.random() * Math.PI * 2;
+            const power = 70 + Math.random() * 190;
+            piece.animate(
+              [
+                { transform: 'translate(-50%, -50%) rotate(0deg)', opacity: 1 },
+                {
+                  transform: `translate(${Math.cos(angle) * power - 50}%, ${Math.sin(angle) * power + 190}px) rotate(${(Math.random() - 0.5) * 720}deg)`,
+                  opacity: 0,
+                },
+              ],
+              { duration: 950 + Math.random() * 650, easing: 'cubic-bezier(.17,.67,.35,1)' },
+            );
+          }
+          setTimeout(() => layer.remove(), 1800);
+        });
       }
 
       const initLayout = () => {
@@ -249,6 +329,96 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     event.preventDefault();
     goTop();
   });
+
+
+  // Elemen kursor glow untuk halaman ini (listener global di atas).
+  if (!reduced && matchMedia('(pointer: fine)').matches &&
+      !document.getElementById('cursor-glow')) {
+    const glow = document.createElement('div');
+    glow.id = 'cursor-glow';
+    glow.setAttribute('aria-hidden', 'true');
+    document.body.append(glow);
+  }
+
+  // Reveal berurutan: elemen seinduk muncul bergantian.
+  const staggerSeen = new Map<Element, number>();
+  document.querySelectorAll<HTMLElement>('.reveal').forEach((el) => {
+    const parent = el.parentElement;
+    if (!parent) return;
+    const index = staggerSeen.get(parent) || 0;
+    staggerSeen.set(parent, index + 1);
+    el.style.setProperty('--reveal-delay', `${Math.min(index, 6) * 90}ms`);
+  });
+
+  // Angka pencapaian count-up dari data asli (nilai akhir sudah di HTML,
+  // jadi tanpa JS / reduced motion angkanya tetap benar).
+  const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+  if (!reduced && 'IntersectionObserver' in window) {
+    const countIo = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        countIo.unobserve(entry.target);
+        const el = entry.target as HTMLElement;
+        const end = Number(el.dataset.count) || 0;
+        const start = performance.now();
+        const duration = 1250;
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / duration);
+          el.textContent = String(Math.round(end * (1 - Math.pow(1 - t, 3))));
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    }, { threshold: 0.45 });
+    counters.forEach((el) => countIo.observe(el));
+    document.addEventListener('astro:before-swap', () => countIo.disconnect(), { once: true });
+  }
+
+  // Marquee skill berhenti saat disentuh, jalan lagi sesaat setelah lepas.
+  document.querySelectorAll<HTMLElement>('[data-skill-marquee]').forEach((marquee) => {
+    if (marquee.dataset.marqueeInit) return;
+    marquee.dataset.marqueeInit = '1';
+    let resume: ReturnType<typeof setTimeout> | undefined;
+    const pause = () => { marquee.classList.add('is-paused'); clearTimeout(resume); };
+    const resumeSoon = () => {
+      clearTimeout(resume);
+      resume = setTimeout(() => marquee.classList.remove('is-paused'), 1600);
+    };
+    marquee.addEventListener('pointerdown', pause);
+    marquee.addEventListener('pointerup', resumeSoon);
+    marquee.addEventListener('touchstart', pause, { passive: true });
+    marquee.addEventListener('touchend', resumeSoon, { passive: true });
+    document.addEventListener('astro:before-swap', () => clearTimeout(resume), { once: true });
+  });
+
+  // Tombol utama magnetik ringan + spotlight panel (kursor saja).
+  if (!reduced && matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('.btn-primary').forEach((btn) => {
+      if (btn.dataset.magneticInit) return;
+      btn.dataset.magneticInit = '1';
+      let raf = 0;
+      btn.addEventListener('pointermove', (event) => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const rect = btn.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width - 0.5;
+          const y = (event.clientY - rect.top) / rect.height - 0.5;
+          btn.style.transform = `translate(${x * 10}px, ${y * 7 - 2}px)`;
+        });
+      });
+      btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+    });
+    document.querySelectorAll<HTMLElement>('.panel').forEach((panel) => {
+      if (panel.dataset.spotInit) return;
+      panel.dataset.spotInit = '1';
+      panel.addEventListener('pointermove', (event) => {
+        const rect = panel.getBoundingClientRect();
+        panel.style.setProperty('--mx', `${((event.clientX - rect.left) / rect.width) * 100}%`);
+        panel.style.setProperty('--my', `${((event.clientY - rect.top) / rect.height) * 100}%`);
+      });
+    });
+  }
 
   // Reveal saat scroll
   const revealEls = document.querySelectorAll('.reveal');
@@ -292,15 +462,26 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   // Tilt + shine halus di kartu (hanya perangkat dengan kursor)
   if (!reduced && matchMedia('(pointer: fine)').matches) {
     document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
+      if (card.dataset.tiltInit) return;
+      card.dataset.tiltInit = '1';
+      let raf = 0;
       card.addEventListener('pointermove', (event) => {
-        const rect = card.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
-        card.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 5}deg) rotateY(${(x - 0.5) * 5}deg) translateY(-3px)`;
-        card.style.setProperty('--mx', `${x * 100}%`);
-        card.style.setProperty('--my', `${y * 100}%`);
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const rect = card.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width;
+          const y = (event.clientY - rect.top) / rect.height;
+          card.classList.add('is-tilting');
+          card.style.transform =
+            `perspective(900px) rotateX(${(0.5 - y) * 7}deg) ` +
+            `rotateY(${(x - 0.5) * 7}deg) translateY(-4px) scale(1.012)`;
+          card.style.setProperty('--mx', `${x * 100}%`);
+          card.style.setProperty('--my', `${y * 100}%`);
+        });
       });
       card.addEventListener('pointerleave', () => {
+        card.classList.remove('is-tilting');
         card.style.transform = '';
       });
     });
