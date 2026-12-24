@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCover from '../../components/ProjectCover.astro';
+import { getPortfolioData } from '../../lib/sanity';
+import type { Project } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const data = await getPortfolioData();
+  return data.projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      settings: data.settings,
+      prev: data.projects[index - 1] ?? null,
+      next: data.projects[index + 1] ?? null,
+      position: index + 1,
+      total: data.projects.length,
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  settings: { name: string };
+  prev: Project | null;
+  next: Project | null;
+  position: number;
+  total: number;
+}
+
+const { project, settings, prev, next, position, total } = Astro.props;
+const categoryLabel: Record<Project['category'], string> = {
+  web: 'Web',
+  mobile: 'Mobile',
+  game: 'Game',
+  ai: 'AI',
+};
+
+const caseSections = [
+  { title: 'Masalahnya', body: project.problem },
+  { title: 'Peranku', body: project.role },
+  { title: 'Prosesnya', body: project.process },
+  { title: 'Hasilnya', body: project.result },
+].filter((section) => section.body);
+---
+
+<BaseLayout
+  title={`${project.title} — ${settings.name}`}
+  description={project.summary}
+  name={settings.name}
+  ogImage={project.coverUrl}
+>
+  <div class="detail-hero wrap">
+    <a class="back-link" href="/#karya">← Kembali ke karya</a>
+    <div class="card-meta" style="margin-top:1.2rem">
+      <span class="cat">{categoryLabel[project.category]}</span>
+      <span>{project.yearLabel}</span>
+      <span>{project.statusLabel}</span>
+      <span>
+        {position}/{total}
+      </span>
+    </div>
+    <h1>{project.title}</h1>
+    <p class="summary">{project.summary}</p>
+    <div class="tech-row">
+      {project.technologies.map((tech) => <span class="tech">{tech}</span>)}
+    </div>
+    {
+      project.link && (
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={project.link} target="_blank" rel="noopener noreferrer">
+            {project.linkLabel || 'Lihat proyek'} ↗
+          </a>
+        </div>
+      )
+    }
+    <div class="detail-cover reveal">
+      <ProjectCover project={project} />
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="case-grid">
+      {
+        caseSections.map((section) => (
+          <article class="panel reveal">
+            <h2>{section.title}</h2>
+            <p>{section.body}</p>
+          </article>
+        ))
+      }
+    </div>
+
+    <nav class="detail-nav" aria-label="Navigasi antar proyek">
+      {
+        prev ? (
+          <a href={`/proyek/${prev.slug}/`}>
+            <small>← Proyek sebelumnya</small>
+            {prev.title}
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a href={`/proyek/${next.slug}/`} style="text-align:right">
+            <small>Proyek berikutnya →</small>
+            {next.title}
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</BaseLayout>

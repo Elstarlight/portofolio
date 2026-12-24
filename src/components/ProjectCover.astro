@@ -1,0 +1,95 @@
+---
+import type { Project } from '../lib/types';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+
+// Ilustrasi generatif per kategori — siap diganti cover asli dari panel Sanity.
+const initials = project.title
+  .replace(/[^A-Za-z0-9 ]/g, '')
+  .split(' ')
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((word) => word[0])
+  .join('')
+  .toUpperCase();
+
+const label: Record<Project['category'], string> = {
+  web: 'WEB',
+  mobile: 'MOBILE',
+  game: 'GAME',
+  ai: 'AI',
+};
+---
+
+{
+  project.coverUrl ? (
+    <img src={project.coverUrl} alt={project.coverAlt || `Cover ${project.title}`} loading="lazy" />
+  ) : (
+    <svg viewBox="0 0 800 450" role="img" aria-label={`Ilustrasi ${project.title}`} preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id={`g-${project.slug}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#10160f" />
+          <stop offset="100%" stop-color="#1c2a1a" />
+        </linearGradient>
+      </defs>
+      <rect width="800" height="450" fill={`url(#g-${project.slug})`} />
+      {project.category === 'game' && (
+        <g fill="none" stroke={project.accent} stroke-opacity="0.35">
+          {Array.from({ length: 9 }).map((_, i) => (
+            <line x1={i * 100} y1="0" x2={i * 100} y2="450" />
+          ))}
+          {Array.from({ length: 6 }).map((_, i) => (
+            <line x1="0" y1={i * 90} x2="800" y2={i * 90} />
+          ))}
+          <circle cx="640" cy="110" r="70" />
+          <circle cx="640" cy="110" r="38" />
+        </g>
+      )}
+      {project.category === 'web' && (
+        <g fill="none" stroke={project.accent} stroke-opacity="0.4">
+          <rect x="470" y="70" width="260" height="180" rx="16" />
+          <line x1="470" y1="112" x2="730" y2="112" />
+          <circle cx="496" cy="91" r="6" fill={project.accent} stroke="none" />
+          <circle cx="522" cy="91" r="6" fill={project.accent} stroke="none" opacity="0.6" />
+          <rect x="496" y="140" width="150" height="14" rx="7" fill={project.accent} stroke="none" opacity="0.55" />
+          <rect x="496" y="170" width="208" height="14" rx="7" fill={project.accent} stroke="none" opacity="0.3" />
+          <rect x="496" y="200" width="110" height="14" rx="7" fill={project.accent} stroke="none" opacity="0.3" />
+        </g>
+      )}
+      {project.category === 'mobile' && (
+        <g fill="none" stroke={project.accent} stroke-opacity="0.45">
+          <rect x="560" y="55" width="150" height="300" rx="26" />
+          <line x1="560" y1="100" x2="710" y2="100" />
+          <rect x="582" y="126" width="106" height="16" rx="8" fill={project.accent} stroke="none" opacity="0.55" />
+          <rect x="582" y="160" width="80" height="16" rx="8" fill={project.accent} stroke="none" opacity="0.3" />
+          <rect x="582" y="196" width="106" height="64" rx="12" fill={project.accent} stroke="none" opacity="0.22" />
+          <circle cx="635" cy="322" r="10" />
+        </g>
+      )}
+      {project.category === 'ai' && (
+        <g stroke={project.accent} stroke-opacity="0.5" fill={project.accent}>
+          <line x1="520" y1="110" x2="640" y2="200" />
+          <line x1="520" y1="300" x2="640" y2="200" />
+          <line x1="640" y1="200" x2="730" y2="110" />
+          <line x1="640" y1="200" x2="730" y2="300" />
+          <line x1="520" y1="110" x2="520" y2="300" />
+          <circle cx="520" cy="110" r="12" stroke="none" />
+          <circle cx="520" cy="300" r="12" stroke="none" opacity="0.7" />
+          <circle cx="640" cy="200" r="16" stroke="none" />
+          <circle cx="730" cy="110" r="12" stroke="none" opacity="0.7" />
+          <circle cx="730" cy="300" r="12" stroke="none" opacity="0.5" />
+        </g>
+      )}
+      <text x="56" y="300" font-family="ui-monospace, monospace" font-size="30" letter-spacing="8" fill={project.accent}>
+        {label[project.category]}
+      </text>
+      <text x="52" y="392" font-family="Arial, Helvetica, sans-serif" font-size="104" font-weight="800" fill="#eef4ee">
+        {initials}
+      </text>
+    </svg>
+  )
+}

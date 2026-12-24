@@ -1,0 +1,1 @@
+{"dependencies":{"@sanity/vision":"^7.1.0","react":"^19.3.1","react-dom":"^19.3.1","sanity":"^7.1.0","styled-components":"^6.7.0"},"description":"Panel Sanity Studio untuk mengedit konten portofolio Maximillian.","name":"portofolio-maximillian-studio","private":true,"scripts":{"build":"sanity build","deploy":"sanity deploy","dev":"sanity dev"},"version":"1.0.0"}
