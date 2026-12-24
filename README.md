@@ -211,3 +211,13 @@ portofolio-astro-sanity/
   sudah dibuat dan environment variable di Cloudflare sudah terisi.
 - **Konten panel tidak muncul sama sekali** → pastikan dataset Sanity berstatus
   *Public* dan dokumennya sudah di-**Publish** (bukan hanya draft).
+
+## Unduhan APK KeuanganKu
+
+APK KeuanganKu v6.2 berukuran 27.263.220 byte (26,0 MiB), melewati batas
+25 MiB per file Cloudflare Pages, jadi jangan ditaruh di `public/downloads/`.
+Upload file `keuanganku-v6.2.apk` lewat panel Sanity pada proyek
+**KeuanganKu** di field **File unduhan (APK/ZIP)**, lalu Publish. Tombol
+**Unduh APK v6.2 (26 MB)** akan muncul di halaman detail proyek; alamat
+unduhnya aset Sanity, bukan Google Drive/GitHub. Deploy ulang Studio setelah
+patch ini (`npm run studio:deploy`) supaya field file-nya muncul di panel.

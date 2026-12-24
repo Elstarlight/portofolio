@@ -51,6 +51,7 @@ const facts = [
   { label: t.factPeriod, value: project.yearLabel },
   { label: t.factFeatured, value: project.featured ? t.factFeaturedYes : t.factFeaturedNo },
   { label: t.factTech, value: t.factTechValue(project.technologies.length) },
+  { label: t.factDownload, value: project.downloadSizeLabel },
 ].filter((fact) => fact.value);
 ---
 
@@ -92,11 +93,19 @@ const facts = [
           </a>
         )
       }
+      {
+        project.downloadUrl && (
+          <a class="btn btn-primary" href={project.downloadUrl} download>
+            {project.downloadLabel || t.downloadApk} ↓
+          </a>
+        )
+      }
       <button class="btn btn-ghost copy-link" type="button" id="copy-link" data-copied={t.linkCopied} data-label={t.copyProjectLink}>
         {t.copyProjectLink}
       </button>
       <a class="btn btn-ghost" href={`${prefix}/#kontak`}>{t.askAboutProject}</a>
     </div>
+    {project.downloadNote && <p class="download-note">{project.downloadNote}</p>}
     <div class="detail-cover reveal">
       <ProjectCover project={project} size="detail" />
       <span class="detail-cover-tag" aria-hidden="true">
@@ -175,6 +184,13 @@ const facts = [
               <dd>{project.role}</dd>
             </div>
           </dl>
+          {
+            project.downloadUrl && (
+              <a class="btn btn-primary fact-link" href={project.downloadUrl} download>
+                {project.downloadLabel || t.downloadApk} ↓
+              </a>
+            )
+          }
           {
             project.link && (
               <a

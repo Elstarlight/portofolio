@@ -118,23 +118,58 @@ export const fallbackData: PortfolioData = {
     },
     {
       slug: 'aplikasi-manajemen-keuangan',
-      title: 'Aplikasi Manajemen Keuangan Pribadi',
+      title: 'KeuanganKu — Aplikasi Manajemen Keuangan Pribadi',
       category: 'mobile',
-      featured: false,
+      featured: true,
       order: 5,
-      yearLabel: 'Solo',
-      statusLabel: 'Proyek pribadi',
+      yearLabel: '2026 · v6.2',
+      statusLabel: 'Rilis Android · Offline',
       summary:
-        'Aplikasi pencatat pemasukan dan pengeluaran untuk mengelola anggaran pribadi, dari pencatatan transaksi sampai ringkasan keuangan.',
+        'Aplikasi Android untuk mencatat pemasukan dan pengeluaran, mengelola dompet, anggaran, target tabungan, serta utang/piutang — lengkap dengan statistik dan skor kesehatan keuangan, sepenuhnya offline tanpa akun.',
       problem:
-        'Mencatat keuangan pribadi secara manual itu ribet dan gampang lupa; dibutuhkan aplikasi sederhana yang datanya tersimpan aman di perangkat.',
-      role: 'Solo: merancang struktur database dan antarmuka sendiri, dari awal sampai jadi.',
+        'Mengelola keuangan pribadi sering terasa ribet, sementara banyak aplikasi meminta akun dan mengirim data keuangan ke server pihak ketiga. KeuanganKu dibuat supaya pencatatan tetap lengkap, tetapi data sepenuhnya tinggal di perangkat pengguna.',
+      role: 'Solo: merancang produk, struktur database lokal, antarmuka Material 3, fitur keuangan, keamanan PIN/biometrik, sampai menyiapkan APK rilis v6.2.',
       process:
-        'Mendesain skema SQLite untuk transaksi dan kategori, lalu membangun antarmuka Flutter untuk pencatatan dan ringkasannya.',
+        'Dibangun dengan Flutter dan SQLite: transaksi berkategori/tag/foto struk, dompet tunai-bank-e-wallet dan transfer antar dompet, anggaran per kategori dengan saran 50/30/20, target tabungan, transaksi berulang, utang/piutang bercicilan, kalender, statistik, prediksi saldo, tracker aset, kalkulator patungan/zakat/cicilan, tantangan nabung, ekspor PDF/CSV, serta backup JSON.',
       result:
-        'Aplikasi mobile utuh yang berjalan offline dengan database lokal.',
-      technologies: ['Flutter', 'Dart', 'SQLite'],
-      accent: '#fbbf24',
+        'Aplikasi Android v6.2 yang berfungsi penuh tanpa internet dan tanpa login. Beranda menampilkan saldo semua dompet, arus bulan berjalan, skor kesehatan keuangan 0–100, insight otomatis, template transaksi 1-tap, dan pengingat; keamanan dijaga PIN, biometrik, dan opsi sembunyikan saldo.',
+      technologies: ['Flutter', 'Dart', 'SQLite', 'Material 3', 'Android'],
+      downloadLabel: 'Unduh APK v6.2 (26 MB)',
+      downloadSizeLabel: 'APK universal · 26 MB',
+      downloadNote:
+        'Android · berfungsi penuh offline, tanpa akun; data tersimpan lokal di perangkat. APK dibagikan di luar Play Store, jadi Android akan menampilkan peringatan aplikasi tidak dikenal saat instalasi — izinkan instalasi dari aplikasi yang membuka file, lalu lanjutkan.',
+      coverUrl: '/images/projects/keuanganku/hero.webp',
+      coverLargeUrl: '/images/projects/keuanganku/hero.webp',
+      coverThumbUrl: '/images/projects/keuanganku/hero-thumb.webp',
+      coverNavUrl: '/images/projects/keuanganku/hero-thumb.webp',
+      coverAlt: 'Mockup KeuanganKu menampilkan beranda, statistik, dan mode gelap',
+      gallery: [
+        {
+          url: '/images/projects/keuanganku/hero.webp',
+          thumbUrl: '/images/projects/keuanganku/hero-thumb.webp',
+          alt: 'Banner KeuanganKu dengan tiga layar aplikasi',
+          caption: 'Beranda, statistik, dan mode gelap',
+        },
+        {
+          url: '/images/projects/keuanganku/mockup.webp',
+          thumbUrl: '/images/projects/keuanganku/mockup.webp',
+          alt: 'Mockup beranda KeuanganKu dengan saldo dan dompet',
+          caption: 'Beranda: saldo, template 1-tap, dan dompet',
+        },
+        {
+          url: '/images/projects/keuanganku/terang-gelap.webp',
+          thumbUrl: '/images/projects/keuanganku/terang-gelap.webp',
+          alt: 'Perbandingan mode terang dan gelap KeuanganKu',
+          caption: 'Mode terang dan gelap',
+        },
+        {
+          url: '/images/projects/keuanganku/og.webp',
+          thumbUrl: '/images/projects/keuanganku/og.webp',
+          alt: 'Poster KeuanganKu — Aplikasi Manajemen Keuangan Pribadi',
+          caption: 'Kelola dompet, pengeluaran, anggaran, dan tabungan',
+        },
+      ],
+      accent: '#0f766e',
     },
     {
       slug: 'film-listing-application',
@@ -396,14 +431,16 @@ const englishFallback = {
       "yearLabelEn": "Solo"
     },
     "aplikasi-manajemen-keuangan": {
-      "problemEn": "Tracking personal finances manually is tedious and easy to forget; a simple app with data stored safely on the device was needed.",
-      "processEn": "Designed a SQLite schema for transactions and categories, then built the Flutter interface for recording and summaries.",
-      "resultEn": "A complete mobile app that runs offline with a local database.",
-      "roleEn": "Solo: designed the database structure and interface myself, from start to finish.",
-      "statusLabelEn": "Personal project",
-      "summaryEn": "An income and expense tracking app for managing a personal budget, from recording transactions to financial summaries.",
-      "titleEn": "Personal Finance Management App",
-      "yearLabelEn": "Solo"
+      "downloadLabelEn": "Download APK v6.2 (26 MB)",
+      "downloadNoteEn": "Android · works fully offline with no account; data stays locally on the device. The APK is distributed outside the Play Store, so Android will show an unknown-app warning during installation — allow installs from the app opening the file, then continue.",
+      "problemEn": "Managing personal finances often feels tedious, while many apps require an account and send financial data to third-party servers. KeuanganKu keeps the tracking complete while all data stays on the user's device.",
+      "processEn": "Built with Flutter and SQLite: transactions with categories, tags, and receipt photos; cash, bank, and e-wallet wallets with transfers; per-category budgets with 50/30/20 guidance; savings goals; recurring transactions; debts and receivables with installments; a transaction calendar; statistics; balance forecasts; an asset tracker; bill-splitting, zakat, and installment calculators; a savings challenge; PDF/CSV export; and JSON backup.",
+      "resultEn": "An Android v6.2 app that works fully offline with no login. The home screen shows total wallet balance, monthly cash flow, a 0–100 financial health score, automatic insights, one-tap transaction templates, and reminders; security uses a PIN, biometrics, and a hide-balance option.",
+      "roleEn": "Solo: designed the product, local database structure, Material 3 interface, finance features, and PIN/biometric security, through to preparing the v6.2 release APK.",
+      "statusLabelEn": "Android release · Offline",
+      "summaryEn": "An Android app for tracking income and expenses and managing wallets, budgets, savings goals, and debts/receivables — complete with statistics and a financial health score, fully offline with no account.",
+      "titleEn": "KeuanganKu — Personal Finance Management App",
+      "yearLabelEn": "2026 · v6.2"
     },
     "blightfall-z": {
       "linkLabelEn": "Play on itch.io",

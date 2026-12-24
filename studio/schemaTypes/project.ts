@@ -93,6 +93,17 @@ export const project = defineType({
       description: 'Contoh: Mainkan di itch.io',
     }),
     defineField({
+      name: 'downloadFile',
+      title: 'File unduhan (APK/ZIP)',
+      type: 'file',
+      options: { accept: '.apk,.zip' },
+      description:
+        'Upload APK di sini. File disimpan sebagai aset Sanity, jadi tombol unduh di website tidak menampilkan link Google Drive/GitHub. Perlu untuk APK di atas batas 25 MiB Cloudflare Pages.',
+    }),
+    defineField({ name: 'downloadLabel', title: 'Teks tombol unduh', type: 'string', description: 'Contoh: Unduh APK v6.2 (26 MB)' }),
+    defineField({ name: 'downloadSizeLabel', title: 'Label ukuran unduhan', type: 'string', description: 'Contoh: APK universal · 26 MB' }),
+    defineField({ name: 'downloadNote', title: 'Catatan unduhan/instalasi', type: 'text', rows: 3 }),
+    defineField({
       name: 'coverImage',
       title: 'Gambar cover',
       type: 'image',
@@ -155,6 +166,8 @@ export const project = defineType({
     defineField({ name: 'roleEn', title: 'Case study: Peranku (Inggris, opsional)', type: 'text', rows: 4, description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
     defineField({ name: 'processEn', title: 'Case study: Prosesnya (Inggris, opsional)', type: 'text', rows: 5, description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
     defineField({ name: 'resultEn', title: 'Case study: Hasilnya (Inggris, opsional)', type: 'text', rows: 4, description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'downloadLabelEn', title: 'Teks tombol unduh (Inggris, opsional)', type: 'string' }),
+    defineField({ name: 'downloadNoteEn', title: 'Catatan unduhan (Inggris, opsional)', type: 'text', rows: 3 }),
     defineField({ name: 'linkLabelEn', title: 'Teks tombol link (Inggris, opsional)', type: 'string', description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
   ],
   orderings: [

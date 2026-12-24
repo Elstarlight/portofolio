@@ -531,6 +531,7 @@ section { padding: 3.8rem 0 0.5rem; scroll-margin-top: 4.5rem; }
 .fact-panel h2, .aside-cta h2 { margin: 0 0 1rem; font-size: 1.15rem; }
 .aside-cta h2 { margin-bottom: 0.4rem; }
 .fact-link { display: block; text-align: center; margin-top: 1.2rem; }
+.download-note { max-width: 760px; margin: 1rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.65; }
 .aside-cta {
   background:
     radial-gradient(320px 180px at 50% -30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),

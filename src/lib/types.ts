@@ -44,6 +44,10 @@ export interface Project {
   technologies: string[];
   link?: string;
   linkLabel?: string;
+  downloadUrl?: string;
+  downloadLabel?: string;
+  downloadNote?: string;
+  downloadSizeLabel?: string;
   coverUrl?: string;
   coverLargeUrl?: string;
   coverThumbUrl?: string;
@@ -60,6 +64,8 @@ export interface Project {
   processEn?: string;
   resultEn?: string;
   linkLabelEn?: string;
+  downloadLabelEn?: string;
+  downloadNoteEn?: string;
 }
 
 export interface SkillGroup {

@@ -58,8 +58,10 @@ const QUERY = /* groq */ `{
     title, category, featured, order, yearLabel, statusLabel,
     summary, problem, role, process, result, technologies,
     link, linkLabel, accent,
+    downloadLabel, downloadSizeLabel, downloadNote,
+    "downloadUrl": downloadFile.asset->url,
     titleEn, yearLabelEn, statusLabelEn, summaryEn, problemEn, roleEn,
-    processEn, resultEn, linkLabelEn,
+    processEn, resultEn, linkLabelEn, downloadLabelEn, downloadNoteEn,
     "cover": coverImage,
     "coverAlt": coverImage.alt,
     "gallery": gallery[]{
@@ -215,25 +217,51 @@ export async function getPortfolioData(): Promise<PortfolioData> {
     const projects = nonEmpty(raw.projects)
       ? raw.projects
           .filter((p) => p.slug && p.title)
-          .map((p) => ({
-            ...withEnglishFallback(
-              p,
-              fallbackData.projects.find((f) => f.slug === p.slug) as
-                | Record<string, unknown>
-                | undefined,
-            ),
-            featured: Boolean(p.featured),
-            order: Number(p.order ?? 99),
-            technologies: Array.isArray(p.technologies) ? p.technologies : [],
-            accent: typeof p.accent === 'string' && p.accent ? p.accent : '#4ade80',
-            // Cover unggulan tampil ±549px dan cover detail selebar 1120px;
-            // kualitas + varian besar dinaikkan agar tidak ikut blur.
-            coverUrl: urlFor(p.cover, 1280, 86),
-            coverLargeUrl: urlFor(p.cover, 1920, 86),
-            coverThumbUrl: urlFor(p.cover, 720, 82),
-            coverNavUrl: urlFor(p.cover, 320, 70),
-            gallery: mapGallery(p.gallery),
-          }))
+          .map((p) => {
+            const fallback = fallbackData.projects.find((f) => f.slug === p.slug);
+            // Proyek KeuanganKu di panel lama masih memakai judul/deskripsi
+            // generik. Selama judul panel belum diganti, pakai konten lokal
+            // terbaru; setelah diedit di panel, konten panel yang menang.
+            const staleKeuanganKu =
+              p.slug === 'aplikasi-manajemen-keuangan' &&
+              p.title === 'Aplikasi Manajemen Keuangan Pribadi' &&
+              fallback;
+            const base = staleKeuanganKu
+              ? { ...(fallback as unknown as Record<string, unknown>), downloadUrl: p.downloadUrl }
+              : withEnglishFallback(
+                  p,
+                  fallback as Record<string, unknown> | undefined,
+                );
+            const gallery = mapGallery(p.gallery);
+            return {
+              ...base,
+              featured: staleKeuanganKu ? Boolean(fallback?.featured) : Boolean(p.featured),
+              order: Number((staleKeuanganKu ? fallback?.order : p.order) ?? 99),
+              technologies: Array.isArray(base.technologies) ? base.technologies : [],
+              accent:
+                typeof base.accent === 'string' && base.accent ? base.accent : '#4ade80',
+              // Cover/galeri lokal dipakai bila panel belum mengunggah gambar.
+              coverUrl: urlFor(p.cover, 1280, 86) || fallback?.coverUrl,
+              coverLargeUrl: urlFor(p.cover, 1920, 86) || fallback?.coverLargeUrl,
+              coverThumbUrl: urlFor(p.cover, 720, 82) || fallback?.coverThumbUrl,
+              coverNavUrl: urlFor(p.cover, 320, 70) || fallback?.coverNavUrl,
+              coverAlt:
+                (typeof p.coverAlt === 'string' && p.coverAlt) || fallback?.coverAlt,
+              gallery: gallery.length ? gallery : fallback?.gallery ?? [],
+              downloadUrl:
+                (typeof p.downloadUrl === 'string' && p.downloadUrl) ||
+                fallback?.downloadUrl,
+              downloadLabel:
+                (typeof base.downloadLabel === 'string' && base.downloadLabel) ||
+                fallback?.downloadLabel,
+              downloadSizeLabel:
+                (typeof base.downloadSizeLabel === 'string' && base.downloadSizeLabel) ||
+                fallback?.downloadSizeLabel,
+              downloadNote:
+                (typeof base.downloadNote === 'string' && base.downloadNote) ||
+                fallback?.downloadNote,
+            };
+          })
       : fallbackData.projects;
 
     const certificates = nonEmpty(raw.certificates)
