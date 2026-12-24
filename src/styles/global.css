@@ -660,3 +660,12 @@ section { padding: 3.8rem 0 0.5rem; scroll-margin-top: 4.5rem; }
   .gallery-grid { grid-template-columns: 1fr 1fr; }
   .lang-switch a { padding: 0.35rem 0.6rem; }
 }
+
+/* Pindah halaman/bahasa tanpa reload: transisi halus, mati saat reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

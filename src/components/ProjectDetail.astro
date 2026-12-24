@@ -87,7 +87,7 @@ const facts = [
           </a>
         )
       }
-      <button class="btn btn-ghost copy-link" type="button" id="copy-link" data-copied={t.linkCopied}>
+      <button class="btn btn-ghost copy-link" type="button" id="copy-link" data-copied={t.linkCopied} data-label={t.copyProjectLink}>
         {t.copyProjectLink}
       </button>
       <a class="btn btn-ghost" href={`${prefix}/#kontak`}>{t.askAboutProject}</a>
@@ -271,6 +271,7 @@ const facts = [
   </dialog>
 
   <script>
+    const initDetail = () => {
     const copyLink = document.getElementById('copy-link');
     copyLink?.addEventListener('click', async () => {
       try {
@@ -279,7 +280,7 @@ const facts = [
       } catch {
         copyLink.textContent = location.href;
       }
-      setTimeout(() => (copyLink.textContent = 'Salin tautan proyek'), 2200);
+      setTimeout(() => (copyLink.textContent = copyLink.dataset.label || ''), 2200);
     });
 
     // Lightbox galeri proyek: prev/next + keyboard + indikator
@@ -342,5 +343,7 @@ const facts = [
     lightbox?.addEventListener('click', (event) => {
       if (event.target === lightbox) lightbox.close();
     });
+    };
+    document.addEventListener('astro:page-load', initDetail);
   </script>
 </BaseLayout>

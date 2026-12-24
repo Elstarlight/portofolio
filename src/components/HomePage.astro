@@ -352,6 +352,9 @@ const filters = t.filters;
   </dialog>
 
   <script>
+    const initHome = () => {
+    let rotatorTimer: ReturnType<typeof setTimeout> | undefined;
+    document.addEventListener('astro:before-swap', () => clearTimeout(rotatorTimer), { once: true });
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Teks peran berputar dengan efek mengetik
@@ -375,9 +378,9 @@ const filters = t.filters;
             roleIndex = (roleIndex + 1) % roles.length;
             delay = 320;
           }
-          setTimeout(tick, delay);
+          rotatorTimer = setTimeout(tick, delay);
         };
-        setTimeout(tick, 2100);
+        rotatorTimer = setTimeout(tick, 2100);
       }
     }
 
@@ -472,5 +475,7 @@ const filters = t.filters;
       }
       setTimeout(() => (copyButton.textContent = copyButton.dataset.label || ''), 2200);
     });
+    };
+    document.addEventListener('astro:page-load', initHome);
   </script>
 </BaseLayout>
