@@ -44,6 +44,33 @@ export const certificate = defineType({
       ],
     }),
     defineField({
+      name: 'gallery',
+      title: 'Galeri dokumen tambahan',
+      type: 'array',
+      description:
+        'Dokumen lain yang menyertai sertifikat ini, misalnya dokumen akhir atau graduation letter. Gambar utama tetap dari field Gambar sertifikat di atas; semua gambar bisa dilihat bergantian di website.',
+      of: [
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Teks alternatif',
+              type: 'string',
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: 'caption',
+              title: 'Keterangan dokumen',
+              type: 'string',
+              description: 'Contoh: Dokumen Akhir, Graduation Letter',
+            }),
+          ],
+        },
+      ],
+    }),
+    defineField({
       name: 'order',
       title: 'Urutan tampil',
       type: 'number',

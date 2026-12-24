@@ -2,13 +2,19 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPortfolioData } from '../lib/sanity';
 
-const { settings } = await getPortfolioData();
+const data = await getPortfolioData();
+const { settings } = data;
 ---
 
 <BaseLayout
   title={`Halaman tidak ditemukan — ${settings.name}`}
   description="Halaman yang kamu cari tidak ada. Kembali ke beranda portofolio."
   name={settings.name}
+  headline={settings.headline}
+  email={settings.email}
+  location={settings.location}
+  statusBadge={settings.statusBadge}
+  socials={data.socials}
 >
   <div class="wrap" style="padding:5rem 0;text-align:center">
     <p class="eyebrow">404</p>

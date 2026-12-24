@@ -43,6 +43,12 @@ export interface SkillGroup {
   order: number;
 }
 
+export interface CertificateImage {
+  url: string;
+  alt?: string;
+  caption?: string;
+}
+
 export interface Certificate {
   title: string;
   issuer: string;
@@ -51,6 +57,7 @@ export interface Certificate {
   order: number;
   imageUrl?: string;
   imageAlt?: string;
+  gallery?: CertificateImage[];
 }
 
 export interface TimelineItem {

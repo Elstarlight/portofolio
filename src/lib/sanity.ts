@@ -53,7 +53,8 @@ const QUERY = /* groq */ `{
   "certificates": *[_type == "certificate"] | order(order asc){
     title, issuer, yearLabel, description, order,
     "image": image,
-    "imageAlt": image.alt
+    "imageAlt": image.alt,
+    "gallery": gallery[]{ "image": @, alt, caption }
   },
   "timeline": *[_type == "timelineItem"] | order(order asc){
     period, title, description, order
@@ -111,6 +112,16 @@ export async function getPortfolioData(): Promise<PortfolioData> {
           ...c,
           order: Number(c.order ?? 99),
           imageUrl: urlFor(c.image),
+          gallery: Array.isArray(c.gallery)
+            ? (c.gallery as Array<Record<string, unknown>>)
+                .map((item) => ({
+                  url: urlFor(item.image),
+                  alt: typeof item.alt === 'string' ? item.alt : undefined,
+                  caption:
+                    typeof item.caption === 'string' ? item.caption : undefined,
+                }))
+                .filter((item) => item.url)
+            : [],
         }))
       : fallbackData.certificates;
 

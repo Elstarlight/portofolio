@@ -5,10 +5,17 @@ interface Props {
   title: string;
   description: string;
   name: string;
+  headline?: string;
+  email?: string;
+  location?: string;
+  statusBadge?: string;
+  socials?: { label: string; url: string }[];
   ogImage?: string;
 }
 
-const { title, description, name, ogImage } = Astro.props;
+const { title, description, name, headline, email, location, statusBadge, socials = [], ogImage } =
+  Astro.props;
+const year = new Date().getFullYear();
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -43,7 +50,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       })();
     </script>
   </head>
-  <body>
+  <body id="top">
     <div id="scroll-progress" aria-hidden="true"></div>
     <header class="site-header">
       <div class="wrap">
@@ -68,9 +75,48 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
     <footer class="site-footer">
       <div class="wrap">
-        <span>© {new Date().getFullYear()} {name}</span>
-        <span>Dibangun dengan Astro + Sanity — statis, ringan, gampang diedit.</span>
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="logo" href="/" aria-label={`Beranda ${name}`}>MM<span>.</span></a>
+            <p class="footer-name">{name}</p>
+            {headline && <p class="footer-headline">{headline}</p>}
+            <div class="footer-meta">
+              {statusBadge && <span class="badge">{statusBadge}</span>}
+              {location && <span class="chip">{location}</span>}
+            </div>
+          </div>
+          <nav class="footer-col" aria-label="Jelajahi portofolio">
+            <h2>Jelajahi</h2>
+            <a href="/#karya">Karya pilihan</a>
+            <a href="/#perjalanan">Perjalanan</a>
+            <a href="/#skill">Skill &amp; tools</a>
+            <a href="/#sertifikat">Sertifikat</a>
+            <a href="/#tentang">Tentang saya</a>
+            <a href="/#kontak">Kontak</a>
+          </nav>
+          <div class="footer-col">
+            <h2>Terhubung</h2>
+            {email && <a href={`mailto:${email}`}>{email}</a>}
+            {
+              socials.map((social) => (
+                <a href={social.url} target="_blank" rel="noopener noreferrer">
+                  {social.label} ↗
+                </a>
+              ))
+            }
+          </div>
+          <div class="footer-col footer-cta">
+            <h2>Punya proyek?</h2>
+            <p>Web, game, atau sekadar ngobrol soal coding — pintu saya terbuka.</p>
+            <a class="btn btn-primary" href="/#kontak">Yuk, kolaborasi</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© {year} {name}. Seluruh karya di halaman ini milik saya dan tim yang terlibat.</span>
+          <a class="footer-top" href="#top" data-to-top>Kembali ke atas ↑</a>
+        </div>
       </div>
+      <div class="footer-watermark" aria-hidden="true">{name.split(' ')[0]}</div>
     </footer>
 
     <button id="to-top" type="button" aria-label="Kembali ke atas">↑</button>
@@ -104,9 +150,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       };
       addEventListener('scroll', onScroll, { passive: true });
       onScroll();
-      toTop?.addEventListener('click', () =>
-        scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }),
-      );
+      const goTop = () => scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      toTop?.addEventListener('click', goTop);
+      document.querySelector('[data-to-top]')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        goTop();
+      });
 
       // Reveal saat scroll
       const revealEls = document.querySelectorAll('.reveal');
