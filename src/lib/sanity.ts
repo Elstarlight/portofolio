@@ -118,6 +118,50 @@ function withEnglishFallback<T extends Record<string, unknown>>(
   return merged;
 }
 
+
+/**
+ * Pasangkan dokumen panel dengan data lokal Inggris berdasarkan identitas
+ * (judul), BUKAN nomor urut — dokumen baru yang menyisip di tengah tidak
+ * akan menggeser pasangan dokumen lain.
+ */
+function normalizeTitle(value: unknown): string {
+  return typeof value === 'string'
+    ? value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+    : '';
+}
+
+const CERT_ALIASES: Array<[RegExp, string]> = [
+  [/fullstack|full stack/, 'Sertifikat Fullstack Web Developer'],
+  [/gametastic|game jam/, 'Sertifikat Game Jam Grafika Gametastic 2026'],
+  [/kelas dicoding|dicoding course/, 'Sertifikat Kelas Dicoding'],
+  [/itcc/, 'Sertifikat ITCC 2023'],
+  [/codeavour/, 'Sertifikat Codeavour 5.0'],
+  [/gecofest/, 'Juara 2 Gecofest Coding Adventure'],
+];
+
+function matchByTitle<T extends { title: string }>(
+  list: T[],
+  rawTitle: unknown,
+  aliases?: Array<[RegExp, string]>,
+): T | undefined {
+  const wanted = normalizeTitle(rawTitle);
+  if (!wanted) return undefined;
+  const exact = list.find((item) => normalizeTitle(item.title) === wanted);
+  if (exact) return exact;
+  if (aliases) {
+    for (const [pattern, title] of aliases) {
+      if (pattern.test(wanted)) {
+        const hit = list.find((item) => item.title === title);
+        if (hit) return hit;
+      }
+    }
+  }
+  return list.find((item) => {
+    const candidate = normalizeTitle(item.title);
+    return candidate.includes(wanted) || wanted.includes(candidate);
+  });
+}
+
 type RawData = {
   settings?: Record<string, unknown> | null;
   projects?: Array<Record<string, unknown>> | null;
@@ -185,8 +229,10 @@ export async function getPortfolioData(): Promise<PortfolioData> {
       ? raw.certificates.map((c) => ({
           ...withEnglishFallback(
             c,
-            fallbackData.certificates.find(
-              (f) => f.order === Number(c.order ?? 99),
+            matchByTitle(
+              fallbackData.certificates,
+              c.title,
+              CERT_ALIASES,
             ) as Record<string, unknown> | undefined,
           ),
           order: Number(c.order ?? 99),
@@ -203,9 +249,9 @@ export async function getPortfolioData(): Promise<PortfolioData> {
         ? (raw.skillGroups.map((g) =>
             withEnglishFallback(
               g,
-              fallbackData.skillGroups.find(
-                (f) => f.order === Number(g.order ?? 99),
-              ) as Record<string, unknown> | undefined,
+              matchByTitle(fallbackData.skillGroups, g.title) as
+                | Record<string, unknown>
+                | undefined,
             ),
           ) as unknown as PortfolioData['skillGroups'])
         : fallbackData.skillGroups,
@@ -214,9 +260,9 @@ export async function getPortfolioData(): Promise<PortfolioData> {
         ? (raw.timeline.map((t) =>
             withEnglishFallback(
               t,
-              fallbackData.timeline.find(
-                (f) => f.order === Number(t.order ?? 99),
-              ) as Record<string, unknown> | undefined,
+              matchByTitle(fallbackData.timeline, t.title) as
+                | Record<string, unknown>
+                | undefined,
             ),
           ) as unknown as PortfolioData['timeline'])
         : fallbackData.timeline,

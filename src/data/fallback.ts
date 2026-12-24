@@ -245,6 +245,30 @@ export const fallbackData: PortfolioData = {
       order: 1,
     },
     {
+      title: 'Sertifikat Game Jam Grafika Gametastic 2026',
+      issuer: 'SMK Negeri 11 Semarang × BPPMPV KPTK × Gamecomm Indonesia',
+      yearLabel: '2026',
+      description:
+        'Peserta Game Jam Competition Grafika Gametastic 2026 di Semarang, 13–15 September 2026.',
+      order: 2,
+      titleEn: 'Grafika Gametastic 2026 Game Jam Certificate',
+      issuerEn: 'SMK Negeri 11 Semarang × BPPMPV KPTK × Gamecomm Indonesia',
+      descriptionEn:
+        'Participant in the Grafika Gametastic 2026 Game Jam Competition in Semarang, September 13–15, 2026.',
+    },
+    {
+      title: 'Sertifikat Kelas Dicoding',
+      issuer: 'Dicoding Indonesia',
+      yearLabel: '2026',
+      description:
+        'Sembilan sertifikat kelulusan kelas Dicoding, dari dasar pemrograman web, JavaScript, front-end, back-end, React, sampai cloud dan Gen AI di AWS.',
+      order: 3,
+      titleEn: 'Dicoding Course Certificates',
+      issuerEn: 'Dicoding Indonesia',
+      descriptionEn:
+        'Nine Dicoding course completion certificates, from web programming fundamentals, JavaScript, front-end, and back-end to React, cloud, and Gen AI on AWS.',
+    },
+    {
       title: 'Sertifikat ITCC 2023',
       issuer: 'Himpunan Mahasiswa Teknologi Informasi — Universitas Udayana',
       yearLabel: '2023',
@@ -338,22 +362,22 @@ export const fallbackData: PortfolioData = {
  */
 const englishFallback = {
   "certificates": {
-    "1": {
+    "Sertifikat Fullstack Web Developer": {
       "descriptionEn": "Fully graduated from the Full-Stack Web Developer track, including the language learning platform capstone as project lead.",
       "issuerEn": "Dicoding x DBS Foundation — Coding Camp 2026",
       "titleEn": "Fullstack Web Developer Certificate"
     },
-    "2": {
+    "Sertifikat ITCC 2023": {
       "descriptionEn": "Participant in the Kids Game Programming Competition (Intermediate) at the Information Technology Creative Competition 2023.",
       "issuerEn": "Information Technology Student Association — Udayana University",
       "titleEn": "ITCC 2023 Certificate"
     },
-    "3": {
+    "Sertifikat Codeavour 5.0": {
       "descriptionEn": "Finalist in the international Codeavour 5.0 coding and AI competition with my team, with a solution for the UN SDGs challenge.",
       "issuerEn": "Stempeddia & Kodekiddo",
       "titleEn": "Codeavour 5.0 Certificate"
     },
-    "4": {
+    "Juara 2 Gecofest Coding Adventure": {
       "descriptionEn": "2nd place in the Gecofest “Coding Adventure” competition at Soegijapranata Catholic University.",
       "issuerEn": "Soegijapranata Catholic University",
       "titleEn": "2nd Place — Gecofest Coding Adventure"
@@ -459,54 +483,54 @@ const englishFallback = {
     "taglineEn": "I love building things from scratch — from concept and coding to testing and shipping. I work across web, mobile, backend, databases, and games."
   },
   "skillGroups": {
-    "1": {
+    "Web Development": {
       "descriptionEn": "Building web applications from interface to server: HTML structure, styling, JavaScript interactivity, and Laravel backends.",
       "titleEn": "Web Development"
     },
-    "2": {
+    "Backend & Database": {
       "descriptionEn": "Designing database structures and data flows, and connecting applications to third-party REST APIs.",
       "titleEn": "Backend & Database"
     },
-    "3": {
+    "Mobile Development": {
       "descriptionEn": "Building Android apps from scratch, from local databases to everyday interfaces.",
       "titleEn": "Mobile Development"
     },
-    "4": {
+    "Game Development": {
       "descriptionEn": "Creating 2D and 3D gameplay mechanics, directing a game's vision, and handling audio.",
       "titleEn": "Game Development"
     },
-    "5": {
+    "Tools & Cara Kerja": {
       "descriptionEn": "Version control for collaboration, interface design, and learning by doing: try, fail, debug, repeat.",
       "titleEn": "Tools & Workflow"
     }
   },
   "timeline": {
-    "1": {
+    "Mulai ikut kompetisi": {
       "descriptionEn": "2nd place at Gecofest Coding Adventure and joined ITCC 2023 in game programming — my first steps presenting my own work.",
       "periodEn": "2023",
       "titleEn": "Started competing"
     },
-    "2": {
+    "Finalis kompetisi internasional": {
       "descriptionEn": "Built an AI solution for the UN SDGs challenge with my team and became a Codeavour 5.0 finalist.",
       "periodEn": "Codeavour 5.0",
       "titleEn": "International competition finalist"
     },
-    "3": {
+    "Keturon — Game Director": {
       "descriptionEn": "Directed the team building the 3D horror game Keturon as our final school project, while handling programming, audio, UI/UX, and QA.",
       "periodEn": "Final School Project",
       "titleEn": "Keturon — Game Director"
     },
-    "4": {
+    "Coding Camp DBS Foundation": {
       "descriptionEn": "Graduated from the Full-Stack Web Developer track at Dicoding x DBS Foundation; the capstone was leading a team to build a language learning platform.",
       "periodEn": "2026",
       "titleEn": "Coding Camp DBS Foundation"
     },
-    "5": {
+    "PKL di PT Afresto Sistem Indonesia": {
       "descriptionEn": "Building the Katho e-commerce website: owner/admin panels, Midtrans payments, Biteship shipping, and account security.",
       "periodEn": "Now",
       "titleEn": "Internship at PT Afresto Sistem Indonesia"
     },
-    "6": {
+    "Blightfall-Z & terbuka kolaborasi": {
       "descriptionEn": "Released the co-op game Blightfall-Z on itch.io and opened up to collaborating on the next web or game project.",
       "periodEn": "Now",
       "titleEn": "Blightfall-Z & open to collaboration"
@@ -519,11 +543,11 @@ for (const project of fallbackData.projects) {
   Object.assign(project, englishFallback.projects[project.slug as keyof typeof englishFallback.projects] ?? {});
 }
 for (const group of fallbackData.skillGroups) {
-  Object.assign(group, englishFallback.skillGroups[String(group.order) as keyof typeof englishFallback.skillGroups] ?? {});
+  Object.assign(group, englishFallback.skillGroups[group.title as keyof typeof englishFallback.skillGroups] ?? {});
 }
 for (const cert of fallbackData.certificates) {
-  Object.assign(cert, englishFallback.certificates[String(cert.order) as keyof typeof englishFallback.certificates] ?? {});
+  Object.assign(cert, englishFallback.certificates[cert.title as keyof typeof englishFallback.certificates] ?? {});
 }
 for (const item of fallbackData.timeline) {
-  Object.assign(item, englishFallback.timeline[String(item.order) as keyof typeof englishFallback.timeline] ?? {});
+  Object.assign(item, englishFallback.timeline[item.title as keyof typeof englishFallback.timeline] ?? {});
 }

@@ -334,24 +334,37 @@ const stats = [
     // Berhenti saat hover/sentuh/fokus, bisa digeser manual, loop mulus
     // karena isinya diduplikasi. Reduced motion: diam, scroll manual saja.
     document.querySelectorAll<HTMLElement>('[data-auto-scroll]').forEach((scroller) => {
-      if (reduced) return;
+      if (reduced || scroller.dataset.autoScrollInit) return;
+      scroller.dataset.autoScrollInit = '1';
       let paused = false;
       let visible = false;
       let resumeTimer: ReturnType<typeof setTimeout> | undefined;
       let raf = 0;
       let last = 0;
-      const SPEED = 26; // px per detik, pelan
+      // Posisi diakumulasi di variabel sendiri: menambah scrollLeft
+      // <1px per frame dibulatkan browser jadi 0, barisnya diam.
+      let pos = scroller.scrollLeft;
+      const SPEED = 34; // px per detik, pelan tapi kelihatan jalan
+      const loopWidth = () => {
+        const track = scroller.firstElementChild as HTMLElement | null;
+        const gap = track
+          ? parseFloat(getComputedStyle(track).columnGap || '0') || 0
+          : 0;
+        return (scroller.scrollWidth + gap) / 2;
+      };
       const step = (now: number) => {
         raf = requestAnimationFrame(step);
         if (!visible || paused || document.hidden) {
           last = now;
+          pos = scroller.scrollLeft; // sinkron setelah geser manual
           return;
         }
         const dt = Math.min(now - last, 64);
         last = now;
-        scroller.scrollLeft += (SPEED * dt) / 1000;
-        const half = scroller.scrollWidth / 2;
-        if (half > 0 && scroller.scrollLeft >= half) scroller.scrollLeft -= half;
+        pos += (SPEED * dt) / 1000;
+        const half = loopWidth();
+        if (half > 0 && pos >= half) pos -= half;
+        scroller.scrollLeft = pos;
       };
       raf = requestAnimationFrame(step);
       document.addEventListener(

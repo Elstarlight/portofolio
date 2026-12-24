@@ -346,17 +346,21 @@ section { padding: 3.8rem 0 0.5rem; scroll-margin-top: 4.5rem; }
 }
 .panel h3 { margin: 0 0 0.4rem; font-size: 1.1rem; }
 .panel p { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.95rem; }
-.cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.2rem; }
+.cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; }
 .cert .year {
   font-family: var(--mono); color: var(--accent); font-size: 0.82rem;
   text-transform: uppercase; letter-spacing: 0.1em;
 }
-.cert img { border-radius: 12px; aspect-ratio: 4 / 3; object-fit: cover; width: 100%; transition: transform 0.5s ease; }
-.cert-img-btn {
-  display: block; width: 100%; padding: 0; margin-bottom: 0.9rem; cursor: zoom-in;
-  border: 0; border-radius: 12px; overflow: hidden; background: var(--surface-2);
+.cert img {
+  border-radius: 12px; width: 100%; height: 100%;
+  object-fit: contain; transition: transform 0.5s ease;
 }
-.cert-img-btn:hover img { transform: scale(1.05); }
+.cert-img-btn {
+  display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; margin-bottom: 0.9rem; cursor: zoom-in;
+  border: 0; border-radius: 12px; overflow: hidden;
+  background: color-mix(in srgb, var(--surface-2) 72%, var(--bg));
+}
+.cert-img-btn:hover img { transform: scale(1.03); }
 .cert-img-btn { position: relative; }
 .cert-count {
   position: absolute; right: 0.6rem; bottom: 0.6rem; z-index: 1;
@@ -366,12 +370,12 @@ section { padding: 3.8rem 0 0.5rem; scroll-margin-top: 4.5rem; }
 }
 .cert-thumbs { display: flex; gap: 0.5rem; margin: -0.3rem 0 0.9rem; }
 .cert-thumbs button {
-  flex: 1; padding: 0; cursor: zoom-in; border-radius: 9px; overflow: hidden;
+  flex: 1; aspect-ratio: 4 / 3; padding: 0; cursor: zoom-in; border-radius: 9px; overflow: hidden;
   border: 2px solid transparent; background: var(--surface-2); opacity: 0.75;
   transition: opacity 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 .cert-thumbs button:hover { opacity: 1; border-color: var(--accent); transform: translateY(-2px); }
-.cert-thumbs img { aspect-ratio: 4 / 3; border-radius: 0; }
+.cert-thumbs img { width: 100%; height: 100%; object-fit: contain; border-radius: 0; }
 .cert-hint { font-size: 0.86rem; color: var(--accent); font-weight: 650; margin-top: 0.6rem; }
 .panel { transition: border-color 0.25s ease, transform 0.25s ease; }
 .panel:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
@@ -698,6 +702,7 @@ section { padding: 3.8rem 0 0.5rem; scroll-margin-top: 4.5rem; }
 
 /* ---------- Baris kartu bergeser pelan (arsip + sertifikat beranda) ---------- */
 .auto-scroll {
+  scroll-behavior: auto;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -717,7 +722,7 @@ section { padding: 3.8rem 0 0.5rem; scroll-margin-top: 4.5rem; }
   flex: 0 0 min(340px, 82vw);
 }
 .auto-scroll-track > .cert {
-  flex: 0 0 min(320px, 82vw);
+  flex: 0 0 min(370px, 86vw);
 }
 .auto-scroll .cert:hover { transform: none; }
 a.archive-toggle { text-decoration: none; }
