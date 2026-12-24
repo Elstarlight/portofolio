@@ -82,8 +82,9 @@ const caseSections = [
   <div class="wrap">
     <div class="case-grid">
       {
-        caseSections.map((section) => (
+        caseSections.map((section, i) => (
           <article class="panel reveal">
+            <span class="case-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <h2>{section.title}</h2>
             <p>{section.body}</p>
           </article>

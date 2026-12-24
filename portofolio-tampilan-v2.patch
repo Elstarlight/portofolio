@@ -1,0 +1,432 @@
+diff --git a/src/styles/global.css b/src/styles/global.css
+index 80ff84d..2e7e765 100644
+--- a/src/styles/global.css
++++ b/src/styles/global.css
+@@ -32,6 +32,7 @@ body {
+   margin: 0;
+   background:
+     radial-gradient(900px 480px at 85% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
++    radial-gradient(700px 420px at -10% 30%, color-mix(in srgb, #2dd4bf 9%, transparent), transparent 60%),
+     var(--bg);
+   color: var(--text);
+   font-family: var(--font);
+@@ -68,7 +69,16 @@ img { max-width: 100%; display: block; }
+ .main-nav a {
+   text-decoration: none; color: var(--muted); font-size: 0.95rem; font-weight: 600;
+ }
++.main-nav a { position: relative; padding-block: 0.25rem; transition: color 0.18s ease; }
++.main-nav a::after {
++  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
++  border-radius: 2px; background: var(--accent);
++  transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease;
++}
+ .main-nav a:hover { color: var(--text); }
++.main-nav a:hover::after, .main-nav a.active::after { transform: scaleX(1); }
++.main-nav a.active { color: var(--accent); }
++:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+ .theme-toggle {
+   border: 1px solid var(--line); background: var(--surface); color: var(--text);
+   border-radius: 999px; padding: 0.4rem 0.9rem; cursor: pointer;
+@@ -77,7 +87,16 @@ img { max-width: 100%; display: block; }
+ .theme-toggle:hover { border-color: var(--accent); }
+ 
+ /* ---------- Hero ---------- */
+-.hero { padding: 4.5rem 0 3rem; }
++.hero { padding: 4.5rem 0 3rem; position: relative; }
++.hero::before {
++  content: ""; position: absolute; inset: -1rem -8vw auto; height: 560px; z-index: -1;
++  background:
++    linear-gradient(color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px),
++    linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px);
++  background-size: 44px 44px;
++  mask-image: radial-gradient(720px 420px at 70% 30%, #000 30%, transparent 75%);
++  pointer-events: none;
++}
+ .hero-grid {
+   display: grid; grid-template-columns: 1.5fr 1fr; gap: 2.5rem; align-items: center;
+ }
+@@ -96,7 +115,7 @@ img { max-width: 100%; display: block; }
+   100% { box-shadow: 0 0 0 0 transparent; }
+ }
+ .hero h1 {
+-  font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05;
++  font-size: clamp(2.6rem, 6.5vw, 4.6rem); text-wrap: balance; line-height: 1.05;
+   letter-spacing: -0.03em; margin: 1.1rem 0 0.4rem;
+ }
+ .hero .role-line {
+@@ -135,7 +154,28 @@ img { max-width: 100%; display: block; }
+   transform: rotate(1.5deg);
+   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+ }
+-.hero-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
++.hero-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.6s ease; }
++.hero-photo-wrap { position: relative; }
++.hero-photo-wrap::before {
++  content: ""; position: absolute; inset: 0; border-radius: calc(var(--radius) + 8px);
++  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
++  transform: rotate(-2deg) translate(10px, 10px); pointer-events: none;
++}
++.hero-photo-wrap::after {
++  content: ""; position: absolute; inset: auto -12% -14% 30%; height: 55%; z-index: -1;
++  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 38%, transparent), transparent);
++  filter: blur(28px); pointer-events: none;
++}
++.hero-photo { transition: transform 0.45s ease; }
++.hero-photo-wrap:hover .hero-photo { transform: rotate(0deg) translateY(-4px); }
++.hero-photo-wrap:hover .hero-photo img { transform: scale(1.04); }
++.photo-tag {
++  position: absolute; left: -0.9rem; bottom: 1.4rem; z-index: 2;
++  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
++  padding: 0.45rem 1rem; font-weight: 700; font-size: 0.9rem;
++  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
++}
++.photo-tag span { color: var(--accent); }
+ 
+ /* ---------- Marquee ---------- */
+ .marquee {
+@@ -152,13 +192,40 @@ img { max-width: 100%; display: block; }
+ .marquee:hover .marquee-track { animation-play-state: paused; }
+ @keyframes marquee { to { transform: translateX(-50%); } }
+ 
++/* ---------- Statistik ---------- */
++.stats {
++  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
++  margin-top: 2.6rem; padding: 1.6rem 1.8rem;
++  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), var(--surface));
++  border: 1px solid var(--line); border-radius: var(--radius);
++}
++.stat { text-align: center; }
++.stat + .stat { border-left: 1px solid var(--line); }
++.stat b {
++  display: block; font-size: clamp(1.9rem, 4vw, 2.7rem); line-height: 1.1;
++  letter-spacing: -0.03em;
++  background: linear-gradient(90deg, var(--accent), #2dd4bf);
++  -webkit-background-clip: text; background-clip: text; color: transparent;
++}
++.stat span { color: var(--muted); font-size: 0.9rem; font-weight: 600; }
++
+ /* ---------- Sections ---------- */
+-section { padding: 3.8rem 0 0.5rem; }
++section { padding: 3.8rem 0 0.5rem; scroll-margin-top: 4.5rem; }
+ .section-head { margin-bottom: 1.8rem; }
+ .eyebrow {
++  display: flex; align-items: center; gap: 0.7rem;
+   font-family: var(--mono); font-size: 0.82rem; letter-spacing: 0.14em;
+   text-transform: uppercase; color: var(--accent); margin: 0 0 0.4rem;
+ }
++.eyebrow::after {
++  content: ""; height: 1px; width: 3.2rem;
++  background: linear-gradient(90deg, var(--accent), transparent);
++}
++.contact-box .eyebrow { justify-content: center; }
++.contact-box .eyebrow::before {
++  content: ""; height: 1px; width: 3.2rem;
++  background: linear-gradient(270deg, var(--accent), transparent);
++}
+ .section-head h2 {
+   font-size: clamp(1.7rem, 4vw, 2.5rem); letter-spacing: -0.02em; margin: 0;
+ }
+@@ -173,10 +240,14 @@ section { padding: 3.8rem 0 0.5rem; }
+   position: relative; display: flex; flex-direction: column;
+   background: var(--surface); border: 1px solid var(--line);
+   border-radius: var(--radius); overflow: hidden; text-decoration: none;
+-  transition: border-color 0.2s ease, transform 0.2s ease;
++  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.35s ease;
++  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.14);
+   transform-style: preserve-3d; will-change: transform;
+ }
+-.card:hover { border-color: color-mix(in srgb, var(--accent) 65%, var(--line)); }
++.card:hover {
++  border-color: color-mix(in srgb, var(--accent) 65%, var(--line));
++  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.3), 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
++}
+ .card .shine {
+   position: absolute; inset: 0; pointer-events: none; opacity: 0;
+   background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
+@@ -185,7 +256,11 @@ section { padding: 3.8rem 0 0.5rem; }
+ }
+ .card:hover .shine { opacity: 1; }
+ .cover { aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-2); }
+-.cover img, .cover svg { width: 100%; height: 100%; object-fit: cover; display: block; }
++.cover img, .cover svg {
++  width: 100%; height: 100%; object-fit: cover; display: block;
++  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
++}
++.card:hover .cover img, .card:hover .cover svg { transform: scale(1.06); }
+ .card-body { padding: 1.15rem 1.25rem 1.3rem; display: flex; flex-direction: column; gap: 0.45rem; flex: 1; }
+ .card-meta {
+   display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;
+@@ -201,7 +276,8 @@ section { padding: 3.8rem 0 0.5rem; }
+   font-family: var(--mono); font-size: 0.74rem; padding: 0.18rem 0.55rem;
+   border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+ }
+-.card .more { font-weight: 700; color: var(--accent); font-size: 0.92rem; }
++.card .more { font-weight: 700; color: var(--accent); font-size: 0.92rem; transition: letter-spacing 0.25s ease; }
++.card:hover .more { letter-spacing: 0.02em; }
+ 
+ /* ---------- Filter ---------- */
+ .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2.6rem; }
+@@ -249,7 +325,37 @@ section { padding: 3.8rem 0 0.5rem; }
+   font-family: var(--mono); color: var(--accent); font-size: 0.82rem;
+   text-transform: uppercase; letter-spacing: 0.1em;
+ }
+-.cert img { border-radius: 12px; margin-bottom: 0.9rem; aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
++.cert img { border-radius: 12px; aspect-ratio: 4 / 3; object-fit: cover; width: 100%; transition: transform 0.5s ease; }
++.cert-img-btn {
++  display: block; width: 100%; padding: 0; margin-bottom: 0.9rem; cursor: zoom-in;
++  border: 0; border-radius: 12px; overflow: hidden; background: var(--surface-2);
++}
++.cert-img-btn:hover img { transform: scale(1.05); }
++.panel { transition: border-color 0.25s ease, transform 0.25s ease; }
++.panel:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
++.skills-grid .panel:hover, .cert:hover { transform: translateY(-3px); }
++
++/* ---------- Lightbox sertifikat ---------- */
++.lightbox {
++  border: 0; padding: 0; background: transparent; max-width: min(920px, 94vw);
++}
++.lightbox::backdrop { background: rgba(4, 8, 5, 0.82); backdrop-filter: blur(6px); }
++.lightbox figure { margin: 0; }
++.lightbox img {
++  width: 100%; max-height: 82vh; object-fit: contain;
++  border-radius: 16px; border: 1px solid var(--line); background: var(--surface);
++  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
++}
++.lightbox figcaption {
++  color: #eef4ee; text-align: center; font-weight: 650; padding: 0.9rem 0.5rem 0;
++}
++.lightbox-close {
++  position: absolute; top: -0.6rem; right: -0.6rem; z-index: 2;
++  width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
++  border: 1px solid var(--line); background: var(--surface); color: var(--text);
++  font-size: 1.05rem; line-height: 1; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
++}
++.lightbox-close:hover { border-color: var(--accent); color: var(--accent); }
+ 
+ /* ---------- About / contact ---------- */
+ .about-panel { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; }
+@@ -259,7 +365,12 @@ section { padding: 3.8rem 0 0.5rem; }
+   letter-spacing: 0.12em; color: var(--muted);
+ }
+ .fact-list dd { margin: 0.1rem 0 0; font-weight: 650; }
+-.contact-box { text-align: center; padding: 3rem 1.5rem; }
++.contact-box {
++  text-align: center; padding: 3.2rem 1.5rem; position: relative; overflow: hidden;
++  background:
++    radial-gradient(560px 260px at 50% -20%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
++    var(--surface);
++}
+ .contact-box h2 { font-size: clamp(1.8rem, 4.5vw, 2.8rem); margin: 0 0 0.6rem; letter-spacing: -0.02em; }
+ .contact-box p { color: var(--muted); max-width: 32rem; margin: 0 auto 1.6rem; }
+ .social-row { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 1.4rem; }
+@@ -286,9 +397,15 @@ section { padding: 3.8rem 0 0.5rem; }
+ }
+ .detail-hero .summary { color: var(--muted); font-size: 1.12rem; max-width: 44rem; }
+ .detail-cover {
++  position: relative;
+   border-radius: calc(var(--radius) + 6px); overflow: hidden;
+   border: 1px solid var(--line); margin: 1.8rem 0 2.4rem; aspect-ratio: 21 / 9;
+   background: var(--surface-2);
++  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
++}
++.detail-cover::after {
++  content: ""; position: absolute; inset: 0; pointer-events: none;
++  background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--bg) 45%, transparent));
+ }
+ .detail-cover img, .detail-cover svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+ .case-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+@@ -297,6 +414,12 @@ section { padding: 3.8rem 0 0.5rem; }
+   letter-spacing: 0.14em; color: var(--accent); margin: 0 0 0.6rem;
+ }
+ .case-grid .panel p { margin: 0; color: var(--text); font-size: 1rem; }
++.case-grid .panel { position: relative; overflow: hidden; }
++.case-num {
++  position: absolute; top: 0.4rem; right: 1rem;
++  font-family: var(--mono); font-size: 2.6rem; font-weight: 800; line-height: 1;
++  color: color-mix(in srgb, var(--accent) 16%, transparent); pointer-events: none;
++}
+ .detail-nav {
+   display: flex; justify-content: space-between; gap: 1rem; margin: 2.6rem 0 1rem;
+ }
+@@ -332,7 +455,9 @@ section { padding: 3.8rem 0 0.5rem; }
+ @media (max-width: 900px) {
+   .hero-grid, .featured-grid, .about-panel, .case-grid { grid-template-columns: 1fr; }
+   .archive-grid { grid-template-columns: 1fr 1fr; }
+-  .hero-photo { max-width: 340px; }
++  .hero-photo-wrap { max-width: 340px; }
++  .stats { grid-template-columns: 1fr 1fr; gap: 1.4rem 0.6rem; }
++  .stat:nth-child(3) { border-left: 0; }
+   .main-nav { display: none; }
+ }
+ @media (max-width: 580px) {
+diff --git a/src/pages/index.astro b/src/pages/index.astro
+index e7dccf1..f39df87 100644
+--- a/src/pages/index.astro
++++ b/src/pages/index.astro
+@@ -8,6 +8,12 @@ const { settings } = data;
+ const featured = data.projects.filter((p) => p.featured);
+ const archive = data.projects.filter((p) => !p.featured);
+ const allSkills = [...new Set(data.skillGroups.flatMap((g) => g.skills))];
++const stats = [
++  { value: data.projects.length, label: 'Proyek dibangun' },
++  { value: featured.length, label: 'Karya unggulan' },
++  { value: data.certificates.length, label: 'Sertifikat & penghargaan' },
++  { value: allSkills.length, label: 'Skill & tools dipakai' },
++];
+ 
+ const filters = [
+   { key: 'semua', label: 'Semua' },
+@@ -48,14 +54,19 @@ const filters = [
+       </div>
+       {
+         settings.photoUrl && (
+-          <div class="hero-photo reveal">
+-            <img
+-              src={settings.photoUrl}
+-              alt={settings.photoAlt || `Foto ${settings.name}`}
+-              width="640"
+-              height="800"
+-              loading="eager"
+-            />
++          <div class="hero-photo-wrap reveal">
++            <div class="hero-photo">
++              <img
++                src={settings.photoUrl}
++                alt={settings.photoAlt || `Foto ${settings.name}`}
++                width="640"
++                height="800"
++                loading="eager"
++              />
++            </div>
++            <span class="photo-tag" aria-hidden="true">
++              {settings.headline} <span>✦</span>
++            </span>
+           </div>
+         )
+       }
+@@ -69,6 +80,20 @@ const filters = [
+     </div>
+   </div>
+ 
++  <!-- Statistik ringkas -->
++  <div class="wrap">
++    <div class="stats reveal" aria-label="Statistik ringkas">
++      {
++        stats.map((stat) => (
++          <div class="stat">
++            <b>{stat.value}</b>
++            <span>{stat.label}</span>
++          </div>
++        ))
++      }
++    </div>
++  </div>
++
+   <!-- Karya unggulan -->
+   <section id="karya" class="wrap">
+     <div class="section-head reveal">
+@@ -157,7 +182,16 @@ const filters = [
+         data.certificates.map((cert) => (
+           <article class="panel cert reveal">
+             {cert.imageUrl && (
+-              <img src={cert.imageUrl} alt={cert.imageAlt || cert.title} loading="lazy" />
++              <button
++                class="cert-img-btn"
++                type="button"
++                data-lightbox
++                data-src={cert.imageUrl}
++                data-title={cert.title}
++                aria-label={`Perbesar gambar ${cert.title}`}
++              >
++                <img src={cert.imageUrl} alt={cert.imageAlt || cert.title} loading="lazy" />
++              </button>
+             )}
+             <span class="year">{cert.yearLabel}</span>
+             <h3>{cert.title}</h3>
+@@ -226,6 +260,15 @@ const filters = [
+     </div>
+   </section>
+ 
++  <!-- Lightbox sertifikat -->
++  <dialog class="lightbox" id="cert-lightbox" aria-label="Gambar sertifikat diperbesar">
++    <button class="lightbox-close" type="button" aria-label="Tutup">✕</button>
++    <figure>
++      <img id="lightbox-img" src="" alt="" />
++      <figcaption id="lightbox-caption"></figcaption>
++    </figure>
++  </dialog>
++
+   <script>
+     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ 
+@@ -272,6 +315,24 @@ const filters = [
+       });
+     });
+ 
++    // Lightbox sertifikat: klik gambar untuk memperbesar
++    const lightbox = document.getElementById('cert-lightbox') as HTMLDialogElement | null;
++    const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
++    const lightboxCaption = document.getElementById('lightbox-caption');
++    document.querySelectorAll<HTMLButtonElement>('[data-lightbox]').forEach((button) => {
++      button.addEventListener('click', () => {
++        if (!lightbox || !lightboxImg) return;
++        lightboxImg.src = button.dataset.src || '';
++        lightboxImg.alt = button.dataset.title || '';
++        if (lightboxCaption) lightboxCaption.textContent = button.dataset.title || '';
++        lightbox.showModal();
++      });
++    });
++    lightbox?.querySelector('.lightbox-close')?.addEventListener('click', () => lightbox.close());
++    lightbox?.addEventListener('click', (event) => {
++      if (event.target === lightbox) lightbox.close();
++    });
++
+     // Salin email
+     const copyButton = document.getElementById('copy-email');
+     copyButton?.addEventListener('click', async () => {
+diff --git a/src/layouts/BaseLayout.astro b/src/layouts/BaseLayout.astro
+index 466cdbc..cc2aa87 100644
+--- a/src/layouts/BaseLayout.astro
++++ b/src/layouts/BaseLayout.astro
+@@ -127,6 +127,26 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
+         revealEls.forEach((el) => io.observe(el));
+       }
+ 
++      // Scrollspy: tandai menu section yang sedang terlihat
++      const navLinks = document.querySelectorAll<HTMLAnchorElement>('.main-nav a[href*="#"]');
++      const spySections = [...navLinks]
++        .map((link) => document.getElementById(link.hash.slice(1)))
++        .filter((el): el is HTMLElement => Boolean(el));
++      if (spySections.length && 'IntersectionObserver' in window) {
++        const spy = new IntersectionObserver(
++          (entries) => {
++            for (const entry of entries) {
++              if (!entry.isIntersecting) continue;
++              navLinks.forEach((link) =>
++                link.classList.toggle('active', link.hash === `#${entry.target.id}`),
++              );
++            }
++          },
++          { rootMargin: '-38% 0px -55% 0px' },
++        );
++        spySections.forEach((section) => spy.observe(section));
++      }
++
+       // Tilt + shine halus di kartu (hanya perangkat dengan kursor)
+       if (!reduced && matchMedia('(pointer: fine)').matches) {
+         document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
+diff --git a/src/pages/proyek/[slug].astro b/src/pages/proyek/[slug].astro
+index faebdda..6435423 100644
+--- a/src/pages/proyek/[slug].astro
++++ b/src/pages/proyek/[slug].astro
+@@ -82,8 +82,9 @@ const caseSections = [
+   <div class="wrap">
+     <div class="case-grid">
+       {
+-        caseSections.map((section) => (
++        caseSections.map((section, i) => (
+           <article class="panel reveal">
++            <span class="case-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+             <h2>{section.title}</h2>
+             <p>{section.body}</p>
+           </article>

@@ -127,6 +127,26 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         revealEls.forEach((el) => io.observe(el));
       }
 
+      // Scrollspy: tandai menu section yang sedang terlihat
+      const navLinks = document.querySelectorAll<HTMLAnchorElement>('.main-nav a[href*="#"]');
+      const spySections = [...navLinks]
+        .map((link) => document.getElementById(link.hash.slice(1)))
+        .filter((el): el is HTMLElement => Boolean(el));
+      if (spySections.length && 'IntersectionObserver' in window) {
+        const spy = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              navLinks.forEach((link) =>
+                link.classList.toggle('active', link.hash === `#${entry.target.id}`),
+              );
+            }
+          },
+          { rootMargin: '-38% 0px -55% 0px' },
+        );
+        spySections.forEach((section) => spy.observe(section));
+      }
+
       // Tilt + shine halus di kartu (hanya perangkat dengan kursor)
       if (!reduced && matchMedia('(pointer: fine)').matches) {
         document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {

@@ -8,6 +8,12 @@ const { settings } = data;
 const featured = data.projects.filter((p) => p.featured);
 const archive = data.projects.filter((p) => !p.featured);
 const allSkills = [...new Set(data.skillGroups.flatMap((g) => g.skills))];
+const stats = [
+  { value: data.projects.length, label: 'Proyek dibangun' },
+  { value: featured.length, label: 'Karya unggulan' },
+  { value: data.certificates.length, label: 'Sertifikat & penghargaan' },
+  { value: allSkills.length, label: 'Skill & tools dipakai' },
+];
 
 const filters = [
   { key: 'semua', label: 'Semua' },
@@ -48,14 +54,19 @@ const filters = [
       </div>
       {
         settings.photoUrl && (
-          <div class="hero-photo reveal">
-            <img
-              src={settings.photoUrl}
-              alt={settings.photoAlt || `Foto ${settings.name}`}
-              width="640"
-              height="800"
-              loading="eager"
-            />
+          <div class="hero-photo-wrap reveal">
+            <div class="hero-photo">
+              <img
+                src={settings.photoUrl}
+                alt={settings.photoAlt || `Foto ${settings.name}`}
+                width="640"
+                height="800"
+                loading="eager"
+              />
+            </div>
+            <span class="photo-tag" aria-hidden="true">
+              {settings.headline} <span>✦</span>
+            </span>
           </div>
         )
       }
@@ -66,6 +77,20 @@ const filters = [
   <div class="marquee" aria-hidden="true">
     <div class="marquee-track">
       {[...allSkills, ...allSkills].map((skill) => <span>{skill} ✦</span>)}
+    </div>
+  </div>
+
+  <!-- Statistik ringkas -->
+  <div class="wrap">
+    <div class="stats reveal" aria-label="Statistik ringkas">
+      {
+        stats.map((stat) => (
+          <div class="stat">
+            <b>{stat.value}</b>
+            <span>{stat.label}</span>
+          </div>
+        ))
+      }
     </div>
   </div>
 
@@ -157,7 +182,16 @@ const filters = [
         data.certificates.map((cert) => (
           <article class="panel cert reveal">
             {cert.imageUrl && (
-              <img src={cert.imageUrl} alt={cert.imageAlt || cert.title} loading="lazy" />
+              <button
+                class="cert-img-btn"
+                type="button"
+                data-lightbox
+                data-src={cert.imageUrl}
+                data-title={cert.title}
+                aria-label={`Perbesar gambar ${cert.title}`}
+              >
+                <img src={cert.imageUrl} alt={cert.imageAlt || cert.title} loading="lazy" />
+              </button>
             )}
             <span class="year">{cert.yearLabel}</span>
             <h3>{cert.title}</h3>
@@ -226,6 +260,15 @@ const filters = [
     </div>
   </section>
 
+  <!-- Lightbox sertifikat -->
+  <dialog class="lightbox" id="cert-lightbox" aria-label="Gambar sertifikat diperbesar">
+    <button class="lightbox-close" type="button" aria-label="Tutup">✕</button>
+    <figure>
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </dialog>
+
   <script>
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -270,6 +313,24 @@ const filters = [
           if (show) card.classList.add('in');
         });
       });
+    });
+
+    // Lightbox sertifikat: klik gambar untuk memperbesar
+    const lightbox = document.getElementById('cert-lightbox') as HTMLDialogElement | null;
+    const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    document.querySelectorAll<HTMLButtonElement>('[data-lightbox]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!lightbox || !lightboxImg) return;
+        lightboxImg.src = button.dataset.src || '';
+        lightboxImg.alt = button.dataset.title || '';
+        if (lightboxCaption) lightboxCaption.textContent = button.dataset.title || '';
+        lightbox.showModal();
+      });
+    });
+    lightbox?.querySelector('.lightbox-close')?.addEventListener('click', () => lightbox.close());
+    lightbox?.addEventListener('click', (event) => {
+      if (event.target === lightbox) lightbox.close();
     });
 
     // Salin email
