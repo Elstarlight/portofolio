@@ -9,6 +9,14 @@ export const langPrefix = (lang: Lang) => (lang === 'en' ? '/en' : '');
 export const projectPath = (lang: Lang, slug: string) =>
   lang === 'en' ? `/en/projects/${slug}/` : `/proyek/${slug}/`;
 
+/** Path halaman semua proyek per bahasa. */
+export const projectsPath = (lang: Lang) =>
+  lang === 'en' ? '/en/projects/' : '/proyek/';
+
+/** Path halaman semua sertifikat per bahasa. */
+export const certificatesPath = (lang: Lang) =>
+  lang === 'en' ? '/en/certificates/' : '/sertifikat/';
+
 /**
  * Terapkan versi Inggris dari field *En.
  * Field Inggris yang kosong tetap memakai teks Indonesia,
@@ -119,6 +127,23 @@ export const ui = {
       `Menampilkan ${shown} dari ${total} proyek`,
     certCount: (shown: number, total: number) =>
       `Menampilkan ${shown} dari ${total} sertifikat`,
+    viewAllProjects: 'Lihat proyek lengkap',
+    viewAllCerts: 'Lihat sertifikat lengkap',
+    archiveMarqueeAria: 'Arsip proyek, bergeser otomatis',
+    certMarqueeAria: 'Sertifikat, bergeser otomatis',
+    projectsPageTitle: (name: string) => `Semua proyek — ${name}`,
+    projectsPageDesc: 'Semua proyek web, mobile, game, dan AI yang pernah saya bangun.',
+    projectsEyebrow: 'Arsip lengkap',
+    projectsTitle: 'Semua proyek',
+    projectsText:
+      'Karya unggulan dan arsip proyek dalam satu tempat. Saring berdasarkan kategori, lalu klik untuk membaca case study-nya.',
+    certsPageTitle: (name: string) => `Semua sertifikat — ${name}`,
+    certsPageDesc: 'Semua sertifikat dan penghargaan dari belajar dan berkompetisi.',
+    certsPageEyebrow: 'Arsip lengkap',
+    certsPageHeading: 'Semua sertifikat',
+    certsPageText:
+      'Semua sertifikat dan penghargaan dalam satu tempat. Klik gambar untuk melihat dokumennya lebih besar.',
+    backHomeSection: '← Kembali ke beranda',
     readCase: 'Baca case study →',
     journeyEyebrow: '02 — Perjalanan',
     journeyTitle: 'Perjalananku sejauh ini',
@@ -255,6 +280,23 @@ export const ui = {
       `Showing ${shown} of ${total} projects`,
     certCount: (shown: number, total: number) =>
       `Showing ${shown} of ${total} certificates`,
+    viewAllProjects: 'View all projects',
+    viewAllCerts: 'View all certificates',
+    archiveMarqueeAria: 'Project archive, auto-scrolling',
+    certMarqueeAria: 'Certificates, auto-scrolling',
+    projectsPageTitle: (name: string) => `All projects — ${name}`,
+    projectsPageDesc: 'All the web, mobile, game, and AI projects I have built.',
+    projectsEyebrow: 'Full archive',
+    projectsTitle: 'All projects',
+    projectsText:
+      'Featured work and the project archive in one place. Filter by category, then click to read the case study.',
+    certsPageTitle: (name: string) => `All certificates — ${name}`,
+    certsPageDesc: 'All certificates and awards from learning and competing.',
+    certsPageEyebrow: 'Full archive',
+    certsPageHeading: 'All certificates',
+    certsPageText:
+      'All certificates and awards in one place. Click an image to view its documents larger.',
+    backHomeSection: '← Back to home',
     readCase: 'Read case study →',
     journeyEyebrow: '02 — Journey',
     journeyTitle: 'My journey so far',

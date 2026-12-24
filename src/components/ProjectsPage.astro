@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from './ProjectCard.astro';
+import { getPortfolioData } from '../lib/sanity';
+import { langPrefix, localizeData, ui, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'id' } = Astro.props;
+const t = ui[lang];
+const data = localizeData(await getPortfolioData(), lang);
+const { settings } = data;
+const filters = t.filters;
+---
+
+<BaseLayout
+  title={t.projectsPageTitle(settings.name)}
+  description={t.projectsPageDesc}
+  name={settings.name}
+  headline={settings.headline}
+  email={settings.email}
+  location={settings.location}
+  statusBadge={settings.statusBadge}
+  socials={data.socials}
+  ogImage={settings.photoUrl}
+  lang={lang}
+>
+  <div class="detail-hero wrap">
+    <a class="back-link" href={`${langPrefix(lang)}/#karya`}>
+      {t.backHomeSection}
+    </a>
+    <div class="section-head reveal" style="margin-top:1.4rem">
+      <p class="eyebrow">{t.projectsEyebrow}</p>
+      <h1 class="page-title">{t.projectsTitle}</h1>
+      <p>{t.projectsText}</p>
+    </div>
+
+    <div class="filters" role="group" aria-label={t.filterAria} style="margin-top:0">
+      {
+        filters.map((filter, i) => (
+          <button
+            class="filter-btn"
+            type="button"
+            data-filter={filter.key}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            {filter.label}
+          </button>
+        ))
+      }
+    </div>
+    <div class="archive-grid" id="all-projects-grid">
+      {data.projects.map((project) => <ProjectCard project={project} lang={lang} />)}
+    </div>
+    <p
+      class="archive-count"
+      id="all-projects-count"
+      aria-live="polite"
+      style="margin-top:1.4rem;text-align:center"
+      data-template={t.archiveCount(0, 0).replace('0', '{shown}').replace('0', '{total}')}
+    >
+      {t.archiveCount(data.projects.length, data.projects.length)}
+    </p>
+  </div>
+
+  <script>
+    const initProjectsPage = () => {
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+      const cards = Array.from(
+        document.querySelectorAll<HTMLElement>('#all-projects-grid .card'),
+      );
+      const count = document.getElementById('all-projects-count');
+      if (!cards.length) return;
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          buttons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+          button.setAttribute('aria-pressed', 'true');
+          const key = button.dataset.filter || 'semua';
+          let shown = 0;
+          cards.forEach((card) => {
+            card.hidden = key !== 'semua' && card.dataset.category !== key;
+            if (!card.hidden) {
+              shown += 1;
+              card.classList.add('in');
+            }
+          });
+          if (count) {
+            count.textContent = (count.dataset.template || '')
+              .replace('{shown}', String(shown))
+              .replace('{total}', String(cards.length));
+          }
+        });
+      });
+    };
+    document.addEventListener('astro:page-load', initProjectsPage);
+  </script>
+</BaseLayout>

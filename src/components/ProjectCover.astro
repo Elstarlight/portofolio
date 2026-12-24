@@ -3,9 +3,21 @@ import type { Project } from '../lib/types';
 
 interface Props {
   project: Project;
+  /** Konteks ukuran: kartu, cover detail besar, atau thumbnail navigasi. */
+  size?: 'card' | 'detail' | 'nav';
 }
 
-const { project } = Astro.props;
+const { project, size = 'card' } = Astro.props;
+const coverSrc =
+  size === 'detail'
+    ? project.coverUrl
+    : size === 'nav'
+      ? project.coverNavUrl || project.coverThumbUrl || project.coverUrl
+      : project.coverThumbUrl || project.coverUrl;
+const coverSrcSet =
+  size === 'card' && project.coverThumbUrl && project.coverUrl
+    ? `${project.coverThumbUrl} 720w, ${project.coverUrl} 1280w`
+    : undefined;
 
 // Ilustrasi generatif per kategori — siap diganti cover asli dari panel Sanity.
 const initials = project.title
@@ -26,8 +38,18 @@ const label: Record<Project['category'], string> = {
 ---
 
 {
-  project.coverUrl ? (
-    <img src={project.coverUrl} alt={project.coverAlt || `Cover ${project.title}`} loading="lazy" />
+  coverSrc ? (
+    <img
+      src={coverSrc}
+      srcset={coverSrcSet}
+      sizes={coverSrcSet ? '(max-width: 900px) 100vw, 540px' : undefined}
+      alt={project.coverAlt || `Cover ${project.title}`}
+      width="800"
+      height="450"
+      loading={size === 'detail' ? 'eager' : 'lazy'}
+      fetchpriority={size === 'detail' ? 'high' : undefined}
+      decoding="async"
+    />
   ) : (
     <svg viewBox="0 0 800 450" role="img" aria-label={`Ilustrasi ${project.title}`} preserveAspectRatio="xMidYMid slice">
       <defs>

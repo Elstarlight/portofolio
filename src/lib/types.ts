@@ -12,6 +12,7 @@ export interface SiteSettings {
   statusDetail: string;
   email: string;
   photoUrl?: string;
+  photoSrcSet?: string;
   photoAlt?: string;
   cvUrl?: string;
   // Versi Inggris opsional (field *En di panel); kosong = pakai teks Indonesia.
@@ -42,6 +43,8 @@ export interface Project {
   link?: string;
   linkLabel?: string;
   coverUrl?: string;
+  coverThumbUrl?: string;
+  coverNavUrl?: string;
   coverAlt?: string;
   accent: string;
   gallery?: GalleryImage[];
@@ -66,7 +69,10 @@ export interface SkillGroup {
 }
 
 export interface GalleryImage {
+  /** Versi besar untuk lightbox (GIF: URL asli agar animasi tidak mati). */
   url: string;
+  /** Versi kecil untuk thumbnail/grid. */
+  thumbUrl?: string;
   alt?: string;
   caption?: string;
 }
@@ -78,6 +84,7 @@ export interface Certificate {
   description: string;
   order: number;
   imageUrl?: string;
+  imageLargeUrl?: string;
   imageAlt?: string;
   gallery?: GalleryImage[];
   titleEn?: string;

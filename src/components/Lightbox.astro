@@ -1,0 +1,111 @@
+---
+import { ui, type Lang } from '../lib/i18n';
+
+interface Props {
+  id: string;
+  lang?: Lang;
+}
+
+const { id, lang = 'id' } = Astro.props;
+const t = ui[lang];
+---
+
+<dialog class="lightbox" id={id} aria-label={t.lightboxAria}>
+  <button class="lightbox-close" type="button" aria-label={t.lightboxClose}>✕</button>
+  <button class="lightbox-nav lightbox-prev" type="button" aria-label={t.lightboxPrev}>‹</button>
+  <button class="lightbox-nav lightbox-next" type="button" aria-label={t.lightboxNext}>›</button>
+  <figure>
+    <img id={`${id}-img`} src="" alt="" decoding="async" />
+    <figcaption>
+      <span id={`${id}-caption`}></span>
+      <span class="lightbox-counter" id={`${id}-counter`}></span>
+      <span class="lightbox-dots" id={`${id}-dots`} aria-hidden="true"></span>
+    </figcaption>
+  </figure>
+</dialog>
+
+<script>
+  // Lightbox bersama (sertifikat + galeri proyek): prev/next, keyboard,
+  // indikator. Diinisialisasi ulang tiap halaman tampil (View Transitions);
+  // tombol pemicu memakai [data-lightbox] + [data-lightbox-target].
+  type LightboxImage = { url: string; alt: string; caption: string };
+
+  const initLightboxes = () => {
+    document
+      .querySelectorAll<HTMLDialogElement>('dialog.lightbox:not([data-ready])')
+      .forEach((lightbox) => {
+        lightbox.dataset.ready = '1';
+        const img = lightbox.querySelector<HTMLImageElement>('figure img');
+        const caption = lightbox.querySelector<HTMLElement>('[id$="-caption"]');
+        const counter = lightbox.querySelector<HTMLElement>('[id$="-counter"]');
+        const dots = lightbox.querySelector<HTMLElement>('[id$="-dots"]');
+        const prevBtn = lightbox.querySelector<HTMLButtonElement>('.lightbox-prev');
+        const nextBtn = lightbox.querySelector<HTMLButtonElement>('.lightbox-next');
+        let gallery: LightboxImage[] = [];
+        let index = 0;
+        let title = '';
+
+        const show = (next: number) => {
+          if (!img || gallery.length === 0) return;
+          index = (next + gallery.length) % gallery.length;
+          const image = gallery[index];
+          img.src = image.url;
+          img.alt = image.alt;
+          if (caption) {
+            caption.textContent =
+              gallery.length > 1 ? `${title} — ${image.caption}` : title;
+          }
+          if (counter) {
+            counter.textContent = gallery.length > 1 ? `${index + 1} / ${gallery.length}` : '';
+          }
+          if (dots) {
+            dots.innerHTML = gallery
+              .map((_, i) => `<i class="${i === index ? 'on' : ''}"></i>`)
+              .join('');
+            dots.hidden = gallery.length < 2;
+          }
+          if (prevBtn) prevBtn.hidden = gallery.length < 2;
+          if (nextBtn) nextBtn.hidden = gallery.length < 2;
+          // Muat gambar tetangga duluan supaya geser terasa instan.
+          [index - 1, index + 1].forEach((i) => {
+            const neighbor = gallery[(i + gallery.length) % gallery.length];
+            if (neighbor && neighbor.url !== image.url) {
+              const preload = new Image();
+              preload.src = neighbor.url;
+            }
+          });
+        };
+
+        document
+          .querySelectorAll<HTMLButtonElement>(
+            `[data-lightbox][data-lightbox-target="${lightbox.id}"]`,
+          )
+          .forEach((button) => {
+            button.addEventListener('click', () => {
+              try {
+                gallery = JSON.parse(button.dataset.gallery || '[]');
+              } catch {
+                gallery = [];
+              }
+              title = button.dataset.title || '';
+              show(Number(button.dataset.index || 0));
+              lightbox.showModal();
+            });
+          });
+        prevBtn?.addEventListener('click', () => show(index - 1));
+        nextBtn?.addEventListener('click', () => show(index + 1));
+        lightbox.addEventListener('keydown', (event) => {
+          if (gallery.length < 2) return;
+          if (event.key === 'ArrowLeft') show(index - 1);
+          if (event.key === 'ArrowRight') show(index + 1);
+        });
+        lightbox
+          .querySelector('.lightbox-close')
+          ?.addEventListener('click', () => lightbox.close());
+        lightbox.addEventListener('click', (event) => {
+          if (event.target === lightbox) lightbox.close();
+        });
+      });
+  };
+  document.addEventListener('astro:page-load', initLightboxes);
+</script>

@@ -13,12 +13,14 @@ interface Props {
   statusBadge?: string;
   socials?: { label: string; url: string }[];
   ogImage?: string;
+  preloadImage?: string;
+  preloadImageSrcSet?: string;
   lang?: Lang;
 }
 
 const {
   title, description, name, headline, email, location, statusBadge,
-  socials = [], ogImage, lang = 'id',
+  socials = [], ogImage, preloadImage, preloadImageSrcSet, lang = 'id',
 } = Astro.props;
 const t = ui[lang];
 const prefix = langPrefix(lang);
@@ -26,10 +28,15 @@ const prefix = langPrefix(lang);
 const path = Astro.url.pathname;
 const altPath =
   lang === 'en'
-    ? path.replace(/^\/en\/projects\//, '/proyek/').replace(/^\/en\/?/, '/')
-    : path.replace(/^\/proyek\//, '/en/projects/') === path
-      ? `/en${path === '/' ? '/' : path}`
-      : path.replace(/^\/proyek\//, '/en/projects/');
+    ? path
+        .replace(/^\/en\/projects\//, '/proyek/')
+        .replace(/^\/en\/certificates\/?$/, '/sertifikat/')
+        .replace(/^\/en\/?/, '/')
+    : path.startsWith('/proyek/')
+      ? path.replace(/^\/proyek\//, '/en/projects/')
+      : path === '/sertifikat/'
+        ? '/en/certificates/'
+        : `/en${path === '/' ? '/' : path}`;
 const year = new Date().getFullYear();
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -51,6 +58,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
+    {
+      preloadImage && (
+        <link
+          rel="preload"
+          as="image"
+          href={preloadImage}
+          imagesrcset={preloadImageSrcSet}
+          imagesizes="(max-width: 900px) 340px, 420px"
+          fetchpriority="high"
+        />
+      )
+    }
+    <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0a0e0b" />
     <ClientRouter />

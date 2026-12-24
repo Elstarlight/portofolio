@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CertCard from './CertCard.astro';
+import Lightbox from './Lightbox.astro';
+import { getPortfolioData } from '../lib/sanity';
+import { langPrefix, localizeData, ui, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'id' } = Astro.props;
+const t = ui[lang];
+const data = localizeData(await getPortfolioData(), lang);
+const { settings } = data;
+---
+
+<BaseLayout
+  title={t.certsPageTitle(settings.name)}
+  description={t.certsPageDesc}
+  name={settings.name}
+  headline={settings.headline}
+  email={settings.email}
+  location={settings.location}
+  statusBadge={settings.statusBadge}
+  socials={data.socials}
+  ogImage={settings.photoUrl}
+  lang={lang}
+>
+  <div class="detail-hero wrap">
+    <a class="back-link" href={`${langPrefix(lang)}/#sertifikat`}>
+      {t.backHomeSection}
+    </a>
+    <div class="section-head reveal" style="margin-top:1.4rem">
+      <p class="eyebrow">{t.certsPageEyebrow}</p>
+      <h1 class="page-title">{t.certsPageHeading}</h1>
+      <p>{t.certsPageText}</p>
+    </div>
+    <div class="cert-grid">
+      {data.certificates.map((cert) => <CertCard cert={cert} lang={lang} reveal />)}
+    </div>
+  </div>
+
+  <Lightbox id="cert-lightbox" lang={lang} />
+</BaseLayout>

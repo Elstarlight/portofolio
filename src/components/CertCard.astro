@@ -1,0 +1,108 @@
+---
+import type { Certificate } from '../lib/types';
+import { ui, type Lang } from '../lib/i18n';
+
+interface Props {
+  cert: Certificate;
+  lang?: Lang;
+  /** Salinan untuk loop marquee: disembunyikan dari pembaca layar & tab. */
+  duplicate?: boolean;
+  reveal?: boolean;
+}
+
+const { cert, lang = 'id', duplicate = false, reveal = false } = Astro.props;
+const t = ui[lang];
+
+// Lightbox memakai versi besar; kartu/thumbnail memakai versi kecil.
+const images = [
+  ...(cert.imageUrl
+    ? [
+        {
+          url: cert.imageLargeUrl || cert.imageUrl,
+          thumb: cert.imageUrl,
+          alt: cert.imageAlt || cert.title,
+          caption: t.certMainCaption,
+        },
+      ]
+    : []),
+  ...(cert.gallery ?? []).map((item) => ({
+    url: item.url,
+    thumb: item.thumbUrl || item.url,
+    alt: item.alt || cert.title,
+    caption: item.caption || cert.title,
+  })),
+];
+const galleryJson = JSON.stringify(
+  images.map(({ url, alt, caption }) => ({ url, alt, caption })),
+);
+const tab = duplicate ? -1 : undefined;
+---
+
+<article
+  class:list={['panel', 'cert', { reveal }]}
+  aria-hidden={duplicate ? 'true' : undefined}
+>
+  {
+    images.length > 0 && (
+      <>
+        <button
+          class="cert-img-btn"
+          type="button"
+          tabindex={tab}
+          data-lightbox
+          data-lightbox-target="cert-lightbox"
+          data-gallery={galleryJson}
+          data-title={cert.title}
+          data-index="0"
+          aria-label={t.certEnlarge(cert.title, images.length)}
+        >
+          <img
+            src={images[0].thumb}
+            alt={images[0].alt}
+            width="640"
+            height="480"
+            loading="lazy"
+            decoding="async"
+          />
+          {images.length > 1 && (
+            <span class="cert-count">{t.certDocs(images.length)} ⧉</span>
+          )}
+        </button>
+        {images.length > 1 && (
+          <div class="cert-thumbs" aria-label={t.certDocsAria(cert.title)}>
+            {images.map((image, i) => (
+              <button
+                type="button"
+                tabindex={tab}
+                data-lightbox
+                data-lightbox-target="cert-lightbox"
+                data-gallery={galleryJson}
+                data-title={cert.title}
+                data-index={i}
+                aria-label={t.certView(image.caption)}
+                title={image.caption}
+              >
+                <img
+                  src={image.thumb}
+                  alt=""
+                  width="160"
+                  height="120"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+            ))}
+          </div>
+        )}
+      </>
+    )
+  }
+  <span class="year">{cert.yearLabel}</span>
+  <h3>{cert.title}</h3>
+  <p>
+    <strong>{cert.issuer}</strong>
+    <br />
+    {cert.description}
+  </p>
+  {images.length > 1 && <p class="cert-hint">{t.certHint(images.length)}</p>}
+</article>

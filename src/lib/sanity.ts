@@ -22,11 +22,23 @@ const client = sanityEnabled
 
 const builder = client ? createImageUrlBuilder(client) : null;
 
-/** Ubah referensi gambar Sanity menjadi URL CDN. */
-export function urlFor(source: unknown): string | undefined {
+/**
+ * Ubah referensi gambar Sanity menjadi URL CDN seukuran konteksnya,
+ * supaya thumbnail tidak memuat gambar raksasa.
+ */
+export function urlFor(
+  source: unknown,
+  width = 1600,
+  quality = 80,
+): string | undefined {
   if (!builder || !source) return undefined;
   try {
-    return builder.image(source as never).width(1600).auto('format').url();
+    return builder
+      .image(source as never)
+      .width(width)
+      .quality(quality)
+      .auto('format')
+      .url();
   } catch {
     return undefined;
   }
@@ -38,7 +50,7 @@ const QUERY = /* groq */ `{
     statusBadge, statusDetail, email,
     headlineEn, rolesEn, taglineEn, aboutEn, locationEn, educationEn,
     statusBadgeEn, statusDetailEn,
-    "photoUrl": photo.asset->url,
+    "photo": photo,
     "photoAlt": photo.alt,
     "cvUrl": cvFile.asset->url
   },
@@ -64,7 +76,7 @@ const QUERY = /* groq */ `{
     titleEn, issuerEn, descriptionEn,
     "image": image,
     "imageAlt": image.alt,
-    "gallery": gallery[]{ "image": @, alt, caption }
+    "gallery": gallery[]{ "image": @, alt, caption, "rawUrl": asset->url, "mimeType": asset->mimeType }
   },
   "timeline": *[_type == "timelineItem"] | order(order asc){
     period, title, description, order, periodEn, titleEn, descriptionEn
@@ -83,7 +95,8 @@ function mapGallery(items: unknown) {
       url:
         item.mimeType === 'image/gif' && typeof item.rawUrl === 'string'
           ? item.rawUrl
-          : urlFor(item.image),
+          : urlFor(item.image, 1600),
+      thumbUrl: urlFor(item.image, 480, 72),
       alt: typeof item.alt === 'string' ? item.alt : undefined,
       caption: typeof item.caption === 'string' ? item.caption : undefined,
     }))
@@ -132,7 +145,19 @@ export async function getPortfolioData(): Promise<PortfolioData> {
     if (!raw) return fallbackData;
 
     const settings = raw.settings
-      ? { ...fallbackData.settings, ...stripEmpty(raw.settings) }
+      ? {
+          ...fallbackData.settings,
+          ...stripEmpty(raw.settings),
+          // Foto hero cukup 800px; srcset untuk layar retina/HP.
+          ...(raw.settings.photo
+            ? {
+                photoUrl: urlFor(raw.settings.photo, 800, 82),
+                photoSrcSet: [480, 800, 1200]
+                  .map((w) => `${urlFor(raw.settings?.photo, w, 82)} ${w}w`)
+                  .join(', '),
+              }
+            : {}),
+        }
       : fallbackData.settings;
 
     const projects = nonEmpty(raw.projects)
@@ -149,7 +174,9 @@ export async function getPortfolioData(): Promise<PortfolioData> {
             order: Number(p.order ?? 99),
             technologies: Array.isArray(p.technologies) ? p.technologies : [],
             accent: typeof p.accent === 'string' && p.accent ? p.accent : '#4ade80',
-            coverUrl: urlFor(p.cover),
+            coverUrl: urlFor(p.cover, 1280),
+            coverThumbUrl: urlFor(p.cover, 720, 76),
+            coverNavUrl: urlFor(p.cover, 320, 70),
             gallery: mapGallery(p.gallery),
           }))
       : fallbackData.projects;
@@ -163,7 +190,8 @@ export async function getPortfolioData(): Promise<PortfolioData> {
             ) as Record<string, unknown> | undefined,
           ),
           order: Number(c.order ?? 99),
-          imageUrl: urlFor(c.image),
+          imageUrl: urlFor(c.image, 640, 76),
+          imageLargeUrl: urlFor(c.image, 1600),
           gallery: mapGallery(c.gallery),
         }))
       : fallbackData.certificates;
