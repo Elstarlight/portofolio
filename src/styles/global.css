@@ -870,15 +870,10 @@ html[data-theme="light"] .aurora-blob { opacity: 0.34; }
 .photo-tag { animation: tag-bob 4.8s ease-in-out infinite alternate; }
 @keyframes tag-bob { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-5px) rotate(1deg); } }
 
-/* Marquee skill dua arah */
-.marquee { display: grid; gap: 0.55rem; }
+/* Marquee skill satu baris */
 .marquee-track { gap: 0; animation-duration: 38s; }
 .marquee-track span { padding-right: 2.5rem; }
 .marquee-track span:nth-child(3n) { color: color-mix(in srgb, var(--accent) 72%, var(--muted)); }
-.marquee-reverse {
-  animation-direction: reverse; animation-duration: 46s;
-  opacity: 0.62; font-size: 0.84rem;
-}
 .marquee:hover .marquee-track,
 .marquee:focus-within .marquee-track,
 .marquee.is-paused .marquee-track { animation-play-state: paused; }
@@ -933,20 +928,20 @@ html[data-theme="light"] .aurora-blob { opacity: 0.34; }
 /* Kursor glow: lingkaran cahaya mengikuti, kursor asli tetap ada */
 #cursor-glow {
   position: fixed; left: 0; top: 0; z-index: 58;
-  width: 340px; height: 340px; border-radius: 50%;
-  pointer-events: none; opacity: 0; transition: opacity 0.35s ease;
+  width: 180px; height: 180px; border-radius: 50%;
+  pointer-events: none; opacity: 0; transition: opacity 0.5s ease;
   background: radial-gradient(closest-side,
-    color-mix(in srgb, var(--accent) 17%, transparent),
-    rgba(56, 189, 248, 0.07) 55%, transparent 72%);
+    color-mix(in srgb, var(--accent) 8%, transparent),
+    rgba(56, 189, 248, 0.03) 55%, transparent 72%);
   mix-blend-mode: screen;
 }
-#cursor-glow.on { opacity: 1; }
+#cursor-glow.on { opacity: 0.55; }
 html[data-theme="light"] #cursor-glow {
   mix-blend-mode: multiply; opacity: 0;
   background: radial-gradient(closest-side,
-    color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
+    color-mix(in srgb, var(--accent) 6%, transparent), transparent 70%);
 }
-html[data-theme="light"] #cursor-glow.on { opacity: 0.75; }
+html[data-theme="light"] #cursor-glow.on { opacity: 0.4; }
 @media (pointer: coarse) { #cursor-glow { display: none; } }
 
 /* Easter egg logo */
@@ -969,7 +964,6 @@ html[data-theme="light"] #cursor-glow.on { opacity: 0.75; }
 @media (max-width: 900px) {
   .aurora-blob { opacity: 0.4; filter: blur(44px); }
   .marquee-track { animation-duration: 30s; }
-  .marquee-reverse { animation-duration: 38s; }
   .hero-photo-wrap.in { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {

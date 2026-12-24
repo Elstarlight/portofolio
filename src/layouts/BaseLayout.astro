@@ -226,9 +226,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           let targetX = glowX, targetY = glowY, glowRaf = 0, glowScale = 1, targetScale = 1;
           const glowLoop = () => {
             glowRaf = 0;
-            glowX += (targetX - glowX) * 0.16;
-            glowY += (targetY - glowY) * 0.16;
-            glowScale += (targetScale - glowScale) * 0.18;
+            glowX += (targetX - glowX) * 0.07;
+            glowY += (targetY - glowY) * 0.07;
+            glowScale += (targetScale - glowScale) * 0.08;
             const glow = document.getElementById('cursor-glow');
             if (glow) {
               glow.style.transform =
@@ -245,7 +245,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             glow?.classList.add('on');
             targetScale = (event.target as HTMLElement).closest?.(
               'a, button, [data-tilt], .tech, .chip',
-            ) ? 1.7 : 1;
+            ) ? 1.15 : 1;
             if (!glowRaf) glowRaf = requestAnimationFrame(glowLoop);
           }, { passive: true });
           document.documentElement.addEventListener('pointerleave', () => {

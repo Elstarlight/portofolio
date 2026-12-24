@@ -122,15 +122,10 @@ const stats = [
     </div>
   </div>
 
-  <!-- Marquee skill: dua baris berlawanan arah, berhenti saat disentuh -->
+  <!-- Marquee skill: satu baris, berhenti saat disentuh -->
   <div class="marquee" data-skill-marquee aria-hidden="true">
     <div class="marquee-track">
       {[...allSkills, ...allSkills].map((skill) => <span>{skill} ✦</span>)}
-    </div>
-    <div class="marquee-track marquee-reverse">
-      {[...allSkills].reverse().concat([...allSkills].reverse()).map((skill) => (
-        <span>{skill} ✦</span>
-      ))}
     </div>
   </div>
 
