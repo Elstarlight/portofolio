@@ -292,6 +292,30 @@ section { padding: 3.8rem 0 0.5rem; scroll-margin-top: 4.5rem; }
   background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
 }
 .card[hidden] { display: none; }
+.archive-more {
+  display: flex; flex-direction: column; align-items: center; gap: 0.7rem;
+  margin-top: 1.8rem; text-align: center;
+}
+.archive-count {
+  margin: 0; font-family: var(--mono); font-size: 0.84rem; color: var(--muted);
+}
+.archive-toggle {
+  font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 0.65rem 1.6rem;
+  transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+}
+.archive-toggle:hover {
+  border-color: var(--accent); transform: translateY(-2px);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.archive-toggle[hidden] { display: none; }
+.archive-chevron { color: var(--accent); transition: transform 0.25s ease; }
+.archive-toggle[aria-expanded="true"] .archive-chevron { transform: rotate(180deg); }
+/* Tanpa JS semua kartu arsip tetap terlihat dan kontrolnya disembunyikan */
+.no-js .archive-grid .card[hidden] { display: flex; }
+.no-js .archive-more { display: none; }
 
 /* ---------- Timeline ---------- */
 .timeline { position: relative; margin: 0; padding: 0 0 0 1.6rem; list-style: none; }

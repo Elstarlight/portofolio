@@ -152,7 +152,37 @@ const filters = t.filters;
       }
     </div>
     <div class="archive-grid" id="archive-grid">
-      {archive.map((project) => <ProjectCard project={project} lang={lang} />)}
+      {
+        archive.map((project, i) => (
+          <ProjectCard project={project} lang={lang} hidden={i >= 6} />
+        ))
+      }
+    </div>
+    <div class="archive-more">
+      <p
+        class="archive-count"
+        id="archive-count"
+        aria-live="polite"
+        data-template={t.archiveCount(0, 0).replace('0', '{shown}').replace('0', '{total}')}
+      >
+        {t.archiveCount(Math.min(6, archive.length), archive.length)}
+      </p>
+      {
+        archive.length > 6 && (
+          <button
+            class="archive-toggle"
+            id="archive-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="archive-grid"
+            data-more={t.showMore}
+            data-less={t.showLess}
+          >
+            <span>{t.showMore}</span>
+            <span class="archive-chevron" aria-hidden="true">▾</span>
+          </button>
+        )
+      }
     </div>
   </section>
 
@@ -384,21 +414,59 @@ const filters = t.filters;
       }
     }
 
-    // Filter arsip proyek
+    // Filter + tampilkan lebih banyak pada arsip proyek.
+    // Awalnya 6 kartu pertama yang cocok dengan filter; tombol membuka sisanya.
+    const ARCHIVE_LIMIT = 6;
     const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-    const archiveCards = document.querySelectorAll<HTMLElement>('#archive-grid .card');
+    const archiveCards = Array.from(
+      document.querySelectorAll<HTMLElement>('#archive-grid .card'),
+    );
+    const archiveToggle = document.getElementById('archive-toggle') as HTMLButtonElement | null;
+    const archiveCount = document.getElementById('archive-count');
+    let activeFilter = 'semua';
+    let archiveExpanded = false;
+
+    const renderArchive = () => {
+      const matching = archiveCards.filter(
+        (card) => activeFilter === 'semua' || card.dataset.category === activeFilter,
+      );
+      const shown = archiveExpanded ? matching.length : Math.min(ARCHIVE_LIMIT, matching.length);
+      archiveCards.forEach((card) => {
+        const index = matching.indexOf(card);
+        card.hidden = index === -1 || index >= shown;
+        if (!card.hidden) card.classList.add('in');
+      });
+      if (archiveCount) {
+        archiveCount.textContent = (archiveCount.dataset.template || '')
+          .replace('{shown}', String(shown))
+          .replace('{total}', String(matching.length));
+      }
+      if (archiveToggle) {
+        archiveToggle.hidden = matching.length <= ARCHIVE_LIMIT;
+        archiveToggle.setAttribute('aria-expanded', String(archiveExpanded));
+        const label = archiveToggle.querySelector('span');
+        if (label) {
+          label.textContent = archiveExpanded
+            ? archiveToggle.dataset.less || ''
+            : archiveToggle.dataset.more || '';
+        }
+      }
+    };
+
     filterButtons.forEach((button) => {
       button.addEventListener('click', () => {
         filterButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
         button.setAttribute('aria-pressed', 'true');
-        const key = button.dataset.filter;
-        archiveCards.forEach((card) => {
-          const show = key === 'semua' || card.dataset.category === key;
-          card.hidden = !show;
-          if (show) card.classList.add('in');
-        });
+        activeFilter = button.dataset.filter || 'semua';
+        archiveExpanded = false;
+        renderArchive();
       });
     });
+    archiveToggle?.addEventListener('click', () => {
+      archiveExpanded = !archiveExpanded;
+      renderArchive();
+    });
+    renderArchive();
 
     // Lightbox sertifikat: galeri dokumen dengan navigasi prev/next
     type CertImage = { url: string; alt: string; caption: string };

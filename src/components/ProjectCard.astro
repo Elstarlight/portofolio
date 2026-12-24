@@ -6,9 +6,10 @@ import ProjectCover from './ProjectCover.astro';
 interface Props {
   project: Project;
   lang?: Lang;
+  hidden?: boolean;
 }
 
-const { project, lang = 'id' } = Astro.props;
+const { project, lang = 'id', hidden = false } = Astro.props;
 const categoryLabel: Record<Project['category'], string> = {
   web: 'Web',
   mobile: 'Mobile',
@@ -22,6 +23,7 @@ const categoryLabel: Record<Project['category'], string> = {
   href={projectPath(lang, project.slug)}
   data-tilt
   data-category={project.category}
+  hidden={hidden}
 >
   <span class="shine" aria-hidden="true"></span>
   <div class="cover">

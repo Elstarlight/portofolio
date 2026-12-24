@@ -113,6 +113,10 @@ export const ui = {
       { key: 'ai', label: 'AI' },
     ],
     filterAria: 'Filter kategori proyek',
+    showMore: 'Tampilkan lebih banyak',
+    showLess: 'Tampilkan lebih sedikit',
+    archiveCount: (shown: number, total: number) =>
+      `Menampilkan ${shown} dari ${total} proyek`,
     readCase: 'Baca case study →',
     journeyEyebrow: '02 — Perjalanan',
     journeyTitle: 'Perjalananku sejauh ini',
@@ -243,6 +247,10 @@ export const ui = {
       { key: 'ai', label: 'AI' },
     ],
     filterAria: 'Filter projects by category',
+    showMore: 'Show more',
+    showLess: 'Show less',
+    archiveCount: (shown: number, total: number) =>
+      `Showing ${shown} of ${total} projects`,
     readCase: 'Read case study →',
     journeyEyebrow: '02 — Journey',
     journeyTitle: 'My journey so far',
