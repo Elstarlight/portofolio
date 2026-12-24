@@ -5,9 +5,11 @@ interface Props {
   project: Project;
   /** Konteks ukuran: kartu, cover detail besar, atau thumbnail navigasi. */
   size?: 'card' | 'detail' | 'nav';
+  /** Lebar tampil cover kartu di konteksnya (unggulan/arsip/grid). */
+  sizes?: string;
 }
 
-const { project, size = 'card' } = Astro.props;
+const { project, size = 'card', sizes } = Astro.props;
 const coverSrc =
   size === 'detail'
     ? project.coverUrl
@@ -17,7 +19,17 @@ const coverSrc =
 const coverSrcSet =
   size === 'card' && project.coverThumbUrl && project.coverUrl
     ? `${project.coverThumbUrl} 720w, ${project.coverUrl} 1280w`
-    : undefined;
+    : size === 'detail' && project.coverUrl && project.coverLargeUrl
+      ? `${project.coverUrl} 1280w, ${project.coverLargeUrl} 1920w`
+      : undefined;
+// Default kartu grid arsip (3 kolom desktop, 2 kolom tablet, 1 kolom HP).
+const coverSizes =
+  sizes ??
+  (size === 'detail'
+    ? '(max-width: 1160px) calc(100vw - 2.5rem), 1120px'
+    : '(max-width: 580px) calc(100vw - 2.5rem), ' +
+      '(max-width: 900px) calc((100vw - 3.7rem) / 2), ' +
+      '(max-width: 1160px) calc((100vw - 4.9rem) / 3), 361px');
 
 // Ilustrasi generatif per kategori — siap diganti cover asli dari panel Sanity.
 const initials = project.title
@@ -42,7 +54,7 @@ const label: Record<Project['category'], string> = {
     <img
       src={coverSrc}
       srcset={coverSrcSet}
-      sizes={coverSrcSet ? '(max-width: 900px) 100vw, 540px' : undefined}
+      sizes={coverSrcSet ? coverSizes : undefined}
       alt={project.coverAlt || `Cover ${project.title}`}
       width="800"
       height="450"

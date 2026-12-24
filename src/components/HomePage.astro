@@ -21,6 +21,17 @@ const marqueeSpeed = Math.min(
   120,
   Math.max(10, Number(settings.marqueeSpeed) || 48),
 );
+// Lebar tampil foto hero sebenarnya per breakpoint (wrap maks. 1120px,
+// grid 1.5fr/1fr gap 2.5rem; di bawah 900px foto maks. 340px). Dipakai
+// bersama oleh <img> dan preload agar browser memilih varian yang sama.
+const heroPhotoSizes =
+  '(max-width: 900px) min(340px, calc(100vw - 2.5rem)), ' +
+  '(max-width: 1160px) calc((100vw - 5rem) * 0.4), 432px';
+// Lebar tampil cover kartu: unggulan 2 kolom, arsip baris geser 340px.
+const featuredCoverSizes =
+  '(max-width: 900px) calc(100vw - 2.5rem), ' +
+  '(max-width: 1160px) calc((100vw - 3.9rem) / 2), 549px';
+const archiveCoverSizes = 'min(340px, 82vw)';
 const allSkills = [...new Set(data.skillGroups.flatMap((g) => g.skills))];
 const stats = [
   data.projects.length,
@@ -43,6 +54,7 @@ const stats = [
   ogImage={settings.photoUrl}
   preloadImage={settings.photoUrl}
   preloadImageSrcSet={settings.photoSrcSet}
+  preloadImageSizes={heroPhotoSizes}
   lang={lang}
 >
   <!-- Hero -->
@@ -87,7 +99,7 @@ const stats = [
               <img
                 src={settings.photoUrl}
                 srcset={settings.photoSrcSet}
-                sizes="(max-width: 900px) 340px, 420px"
+                sizes={heroPhotoSizes}
                 alt={settings.photoAlt || t.photoAlt(settings.name)}
                 width="640"
                 height="800"
@@ -134,7 +146,11 @@ const stats = [
       <p>{t.featuredText}</p>
     </div>
     <div class="featured-grid">
-      {featured.map((project) => <ProjectCard project={project} lang={lang} />)}
+      {
+        featured.map((project) => (
+          <ProjectCard project={project} lang={lang} coverSizes={featuredCoverSizes} />
+        ))
+      }
     </div>
 
     <!-- Arsip: baris bergeser pelan, lengkapnya di halaman proyek -->
@@ -142,12 +158,23 @@ const stats = [
       <div class="auto-scroll-track">
         {
           archive.map((project) => (
-            <ProjectCard project={project} lang={lang} reveal={false} />
+            <ProjectCard
+              project={project}
+              lang={lang}
+              reveal={false}
+              coverSizes={archiveCoverSizes}
+            />
           ))
         }
         {
           archive.map((project) => (
-            <ProjectCard project={project} lang={lang} reveal={false} duplicate />
+            <ProjectCard
+              project={project}
+              lang={lang}
+              reveal={false}
+              duplicate
+              coverSizes={archiveCoverSizes}
+            />
           ))
         }
       </div>

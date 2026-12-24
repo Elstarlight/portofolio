@@ -45,6 +45,7 @@ export interface Project {
   link?: string;
   linkLabel?: string;
   coverUrl?: string;
+  coverLargeUrl?: string;
   coverThumbUrl?: string;
   coverNavUrl?: string;
   coverAlt?: string;

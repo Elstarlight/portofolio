@@ -15,12 +15,14 @@ interface Props {
   ogImage?: string;
   preloadImage?: string;
   preloadImageSrcSet?: string;
+  preloadImageSizes?: string;
   lang?: Lang;
 }
 
 const {
   title, description, name, headline, email, location, statusBadge,
-  socials = [], ogImage, preloadImage, preloadImageSrcSet, lang = 'id',
+  socials = [], ogImage, preloadImage, preloadImageSrcSet, preloadImageSizes,
+  lang = 'id',
 } = Astro.props;
 const t = ui[lang];
 const prefix = langPrefix(lang);
@@ -65,7 +67,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           as="image"
           href={preloadImage}
           imagesrcset={preloadImageSrcSet}
-          imagesizes="(max-width: 900px) 340px, 420px"
+          imagesizes={preloadImageSizes}
           fetchpriority="high"
         />
       )

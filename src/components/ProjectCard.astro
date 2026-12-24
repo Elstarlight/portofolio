@@ -10,9 +10,14 @@ interface Props {
   /** Salinan untuk loop marquee: disembunyikan dari pembaca layar & tab. */
   duplicate?: boolean;
   reveal?: boolean;
+  /** Lebar tampil cover di konteks kartu ini, untuk memilih varian gambar. */
+  coverSizes?: string;
 }
 
-const { project, lang = 'id', hidden = false, duplicate = false, reveal = true } = Astro.props;
+const {
+  project, lang = 'id', hidden = false, duplicate = false, reveal = true,
+  coverSizes,
+} = Astro.props;
 const categoryLabel: Record<Project['category'], string> = {
   web: 'Web',
   mobile: 'Mobile',
@@ -32,7 +37,7 @@ const categoryLabel: Record<Project['category'], string> = {
 >
   <span class="shine" aria-hidden="true"></span>
   <div class="cover">
-    <ProjectCover project={project} />
+    <ProjectCover project={project} sizes={coverSizes} />
   </div>
   <div class="card-body">
     <div class="card-meta">

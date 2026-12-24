@@ -30,15 +30,14 @@ export function urlFor(
   source: unknown,
   width = 1600,
   quality = 80,
+  options?: { height?: number; fit?: 'crop' },
 ): string | undefined {
   if (!builder || !source) return undefined;
   try {
-    return builder
-      .image(source as never)
-      .width(width)
-      .quality(quality)
-      .auto('format')
-      .url();
+    let image = builder.image(source as never).width(width);
+    if (options?.height) image = image.height(options.height);
+    if (options?.fit) image = image.fit(options.fit);
+    return image.quality(quality).auto('format').url();
   } catch {
     return undefined;
   }
@@ -192,12 +191,21 @@ export async function getPortfolioData(): Promise<PortfolioData> {
       ? {
           ...fallbackData.settings,
           ...stripEmpty(raw.settings),
-          // Foto hero cukup 800px; srcset untuk layar retina/HP.
+          // Foto hero tampil besar (desktop ±432px, HP maks. 340px), jadi
+          // sediakan varian 4:5 sampai 1600px agar tetap tajam di layar
+          // DPR tinggi. Browser memilih sendiri lewat sizes, jadi HP tidak
+          // ikut memuat varian terbesar. photoUrl persegi untuk og:image.
           ...(raw.settings.photo
             ? {
-                photoUrl: urlFor(raw.settings.photo, 800, 82),
-                photoSrcSet: [480, 800, 1200]
-                  .map((w) => `${urlFor(raw.settings?.photo, w, 82)} ${w}w`)
+                photoUrl: urlFor(raw.settings.photo, 1200, 88),
+                photoSrcSet: [480, 720, 960, 1280, 1600]
+                  .map(
+                    (w) =>
+                      `${urlFor(raw.settings?.photo, w, 88, {
+                        height: Math.round((w * 5) / 4),
+                        fit: 'crop',
+                      })} ${w}w`,
+                  )
                   .join(', '),
               }
             : {}),
@@ -218,8 +226,11 @@ export async function getPortfolioData(): Promise<PortfolioData> {
             order: Number(p.order ?? 99),
             technologies: Array.isArray(p.technologies) ? p.technologies : [],
             accent: typeof p.accent === 'string' && p.accent ? p.accent : '#4ade80',
-            coverUrl: urlFor(p.cover, 1280),
-            coverThumbUrl: urlFor(p.cover, 720, 76),
+            // Cover unggulan tampil ±549px dan cover detail selebar 1120px;
+            // kualitas + varian besar dinaikkan agar tidak ikut blur.
+            coverUrl: urlFor(p.cover, 1280, 86),
+            coverLargeUrl: urlFor(p.cover, 1920, 86),
+            coverThumbUrl: urlFor(p.cover, 720, 82),
             coverNavUrl: urlFor(p.cover, 320, 70),
             gallery: mapGallery(p.gallery),
           }))
