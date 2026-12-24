@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { langPrefix, ui, type Lang } from '../lib/i18n';
 
 interface Props {
   title: string;
@@ -11,16 +12,29 @@ interface Props {
   statusBadge?: string;
   socials?: { label: string; url: string }[];
   ogImage?: string;
+  lang?: Lang;
 }
 
-const { title, description, name, headline, email, location, statusBadge, socials = [], ogImage } =
-  Astro.props;
+const {
+  title, description, name, headline, email, location, statusBadge,
+  socials = [], ogImage, lang = 'id',
+} = Astro.props;
+const t = ui[lang];
+const prefix = langPrefix(lang);
+// Path versi bahasa lain untuk tombol pengalih ID/EN + hreflang.
+const path = Astro.url.pathname;
+const altPath =
+  lang === 'en'
+    ? path.replace(/^\/en\/projects\//, '/proyek/').replace(/^\/en\/?/, '/')
+    : path.replace(/^\/proyek\//, '/en/projects/') === path
+      ? `/en${path === '/' ? '/' : path}`
+      : path.replace(/^\/proyek\//, '/en/projects/');
 const year = new Date().getFullYear();
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="id" class="no-js">
+<html lang={lang} class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,7 +43,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="id_ID" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'id_ID'} />
+    <link rel="alternate" hreflang={lang === 'en' ? 'id' : 'en'} href={new URL(altPath, Astro.site)} />
+    <link rel="alternate" hreflang={lang} href={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -54,17 +70,23 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <div id="scroll-progress" aria-hidden="true"></div>
     <header class="site-header">
       <div class="wrap">
-        <a class="logo" href="/" aria-label={`Beranda ${name}`}>MM<span>.</span></a>
-        <nav class="main-nav" aria-label="Navigasi utama">
-          <a href="/#karya">Karya</a>
-          <a href="/#perjalanan">Perjalanan</a>
-          <a href="/#skill">Skill</a>
-          <a href="/#sertifikat">Sertifikat</a>
-          <a href="/#tentang">Tentang</a>
-          <a href="/#kontak">Kontak</a>
+        <a class="logo" href={`${prefix}/`} aria-label={t.homeAria(name)}>MM<span>.</span></a>
+        <nav class="main-nav" aria-label={t.navAria}>
+          {t.nav.map((item) => <a href={`${prefix}/#${item.hash}`}>{item.label}</a>)}
         </nav>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti mode terang/gelap">
-          Mode terang
+        <div class="lang-switch" role="group" aria-label="Language / Bahasa">
+          <a href={lang === 'id' ? path : altPath} aria-current={lang === 'id' ? 'true' : undefined} class={lang === 'id' ? 'on' : ''}>ID</a>
+          <a href={lang === 'en' ? path : altPath} aria-current={lang === 'en' ? 'true' : undefined} class={lang === 'en' ? 'on' : ''}>EN</a>
+        </div>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label={t.themeToggleAria}
+          data-light={t.themeLight}
+          data-dark={t.themeDark}
+        >
+          {t.themeLight}
         </button>
       </div>
     </header>
@@ -77,7 +99,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <div class="wrap">
         <div class="footer-grid">
           <div class="footer-brand">
-            <a class="logo" href="/" aria-label={`Beranda ${name}`}>MM<span>.</span></a>
+            <a class="logo" href={`${prefix}/`} aria-label={t.homeAria(name)}>MM<span>.</span></a>
             <p class="footer-name">{name}</p>
             {headline && <p class="footer-headline">{headline}</p>}
             <div class="footer-meta">
@@ -85,17 +107,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
               {location && <span class="chip">{location}</span>}
             </div>
           </div>
-          <nav class="footer-col" aria-label="Jelajahi portofolio">
-            <h2>Jelajahi</h2>
-            <a href="/#karya">Karya pilihan</a>
-            <a href="/#perjalanan">Perjalanan</a>
-            <a href="/#skill">Skill &amp; tools</a>
-            <a href="/#sertifikat">Sertifikat</a>
-            <a href="/#tentang">Tentang saya</a>
-            <a href="/#kontak">Kontak</a>
+          <nav class="footer-col" aria-label={t.footerExploreAria}>
+            <h2>{t.footerExplore}</h2>
+            {t.footerLinks.map((item) => <a href={`${prefix}/#${item.hash}`}>{item.label}</a>)}
           </nav>
           <div class="footer-col">
-            <h2>Terhubung</h2>
+            <h2>{t.footerConnect}</h2>
             {email && <a href={`mailto:${email}`}>{email}</a>}
             {
               socials.map((social) => (
@@ -106,20 +123,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             }
           </div>
           <div class="footer-col footer-cta">
-            <h2>Punya proyek?</h2>
-            <p>Web, game, atau sekadar ngobrol soal coding — pintu saya terbuka.</p>
-            <a class="btn btn-primary" href="/#kontak">Yuk, kolaborasi</a>
+            <h2>{t.footerCtaTitle}</h2>
+            <p>{t.footerCtaText}</p>
+            <a class="btn btn-primary" href={`${prefix}/#kontak`}>{t.footerCtaButton}</a>
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© {year} {name}. Seluruh karya di halaman ini milik saya dan tim yang terlibat.</span>
-          <a class="footer-top" href="#top" data-to-top>Kembali ke atas ↑</a>
+          <span>{t.footerRights(year, name)}</span>
+          <a class="footer-top" href="#top" data-to-top>{t.toTop} ↑</a>
         </div>
       </div>
       <div class="footer-watermark" aria-hidden="true">{name.split(' ')[0]}</div>
     </footer>
 
-    <button id="to-top" type="button" aria-label="Kembali ke atas">↑</button>
+    <button id="to-top" type="button" aria-label={t.toTop}>↑</button>
 
     <script>
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -129,7 +146,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       const syncToggle = () => {
         if (toggle) {
           toggle.textContent =
-            document.documentElement.dataset.theme === 'light' ? 'Mode gelap' : 'Mode terang';
+            document.documentElement.dataset.theme === 'light'
+              ? toggle.dataset.dark
+              : toggle.dataset.light;
         }
       };
       syncToggle();

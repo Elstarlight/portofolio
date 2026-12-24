@@ -32,6 +32,9 @@ export const timelineItem = defineType({
       initialValue: 99,
       validation: (rule) => rule.min(0),
     }),
+    defineField({ name: 'periodEn', title: 'Label periode (Inggris, opsional)', type: 'string', description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'titleEn', title: 'Judul (Inggris, opsional)', type: 'string', description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'descriptionEn', title: 'Deskripsi (Inggris, opsional)', type: 'text', rows: 3, description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
   ],
   orderings: [
     { title: 'Urutan tampil', name: 'orderAsc', by: [{ field: 'order', direction: 'asc' }] },

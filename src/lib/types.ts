@@ -14,6 +14,15 @@ export interface SiteSettings {
   photoUrl?: string;
   photoAlt?: string;
   cvUrl?: string;
+  // Versi Inggris opsional (field *En di panel); kosong = pakai teks Indonesia.
+  headlineEn?: string;
+  rolesEn?: string[];
+  taglineEn?: string;
+  aboutEn?: string;
+  locationEn?: string;
+  educationEn?: string;
+  statusBadgeEn?: string;
+  statusDetailEn?: string;
 }
 
 export interface Project {
@@ -35,16 +44,28 @@ export interface Project {
   coverUrl?: string;
   coverAlt?: string;
   accent: string;
+  gallery?: GalleryImage[];
+  titleEn?: string;
+  yearLabelEn?: string;
+  statusLabelEn?: string;
+  summaryEn?: string;
+  problemEn?: string;
+  roleEn?: string;
+  processEn?: string;
+  resultEn?: string;
+  linkLabelEn?: string;
 }
 
 export interface SkillGroup {
   title: string;
   description: string;
+  titleEn?: string;
+  descriptionEn?: string;
   skills: string[];
   order: number;
 }
 
-export interface CertificateImage {
+export interface GalleryImage {
   url: string;
   alt?: string;
   caption?: string;
@@ -58,13 +79,19 @@ export interface Certificate {
   order: number;
   imageUrl?: string;
   imageAlt?: string;
-  gallery?: CertificateImage[];
+  gallery?: GalleryImage[];
+  titleEn?: string;
+  issuerEn?: string;
+  descriptionEn?: string;
 }
 
 export interface TimelineItem {
   period: string;
   title: string;
   description: string;
+  periodEn?: string;
+  titleEn?: string;
+  descriptionEn?: string;
   order: number;
 }
 
@@ -82,3 +109,6 @@ export interface PortfolioData {
   timeline: TimelineItem[];
   socials: SocialLink[];
 }
+
+/** Nama lama untuk gambar galeri sertifikat. */
+export type CertificateImage = GalleryImage;

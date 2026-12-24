@@ -1,29 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { getPortfolioData } from '../lib/sanity';
-
-const data = await getPortfolioData();
-const { settings } = data;
+import NotFound from '../components/NotFound.astro';
 ---
 
-<BaseLayout
-  title={`Halaman tidak ditemukan — ${settings.name}`}
-  description="Halaman yang kamu cari tidak ada. Kembali ke beranda portofolio."
-  name={settings.name}
-  headline={settings.headline}
-  email={settings.email}
-  location={settings.location}
-  statusBadge={settings.statusBadge}
-  socials={data.socials}
->
-  <div class="wrap" style="padding:5rem 0;text-align:center">
-    <p class="eyebrow">404</p>
-    <h1 style="font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-0.03em;margin:0.5rem 0">
-      Halaman ini tidak ditemukan
-    </h1>
-    <p style="color:var(--muted);max-width:30rem;margin:0 auto 1.8rem">
-      Mungkin tautannya sudah berubah. Yuk kembali melihat karya-karyaku.
-    </p>
-    <a class="btn btn-primary" href="/">Kembali ke beranda</a>
-  </div>
-</BaseLayout>
+<NotFound lang="id" />

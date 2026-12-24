@@ -36,6 +36,8 @@ const QUERY = /* groq */ `{
   "settings": *[_type == "siteSettings"][0]{
     name, headline, roles, tagline, about, location, education,
     statusBadge, statusDetail, email,
+    headlineEn, rolesEn, taglineEn, aboutEn, locationEn, educationEn,
+    statusBadgeEn, statusDetailEn,
     "photoUrl": photo.asset->url,
     "photoAlt": photo.alt,
     "cvUrl": cvFile.asset->url
@@ -45,25 +47,63 @@ const QUERY = /* groq */ `{
     title, category, featured, order, yearLabel, statusLabel,
     summary, problem, role, process, result, technologies,
     link, linkLabel, accent,
+    titleEn, yearLabelEn, statusLabelEn, summaryEn, problemEn, roleEn,
+    processEn, resultEn, linkLabelEn,
     "cover": coverImage,
-    "coverAlt": coverImage.alt
+    "coverAlt": coverImage.alt,
+    "gallery": gallery[]{
+      "image": @, alt, caption,
+      "rawUrl": asset->url, "mimeType": asset->mimeType
+    }
   },
   "skillGroups": *[_type == "skillGroup"] | order(order asc){
-    title, description, skills, order
+    title, description, skills, order, titleEn, descriptionEn
   },
   "certificates": *[_type == "certificate"] | order(order asc){
     title, issuer, yearLabel, description, order,
+    titleEn, issuerEn, descriptionEn,
     "image": image,
     "imageAlt": image.alt,
     "gallery": gallery[]{ "image": @, alt, caption }
   },
   "timeline": *[_type == "timelineItem"] | order(order asc){
-    period, title, description, order
+    period, title, description, order, periodEn, titleEn, descriptionEn
   },
   "socials": *[_type == "socialLink"] | order(order asc){
     label, url, order
   }
 }`;
+
+
+/** Petakan galeri gambar; GIF memakai URL asli agar animasinya tidak mati. */
+function mapGallery(items: unknown) {
+  if (!Array.isArray(items)) return [];
+  return (items as Array<Record<string, unknown>>)
+    .map((item) => ({
+      url:
+        item.mimeType === 'image/gif' && typeof item.rawUrl === 'string'
+          ? item.rawUrl
+          : urlFor(item.image),
+      alt: typeof item.alt === 'string' ? item.alt : undefined,
+      caption: typeof item.caption === 'string' ? item.caption : undefined,
+    }))
+    .filter((item) => item.url);
+}
+
+/** Isi field *En yang masih kosong di panel dari data lokal Inggris. */
+function withEnglishFallback<T extends Record<string, unknown>>(
+  item: T,
+  fallback: Record<string, unknown> | undefined,
+): T {
+  if (!fallback) return item;
+  const merged = { ...item };
+  for (const [key, value] of Object.entries(fallback)) {
+    if (key.endsWith('En') && (merged[key] === null || merged[key] === undefined || merged[key] === '')) {
+      merged[key] = value;
+    }
+  }
+  return merged;
+}
 
 type RawData = {
   settings?: Record<string, unknown> | null;
@@ -99,30 +139,32 @@ export async function getPortfolioData(): Promise<PortfolioData> {
       ? raw.projects
           .filter((p) => p.slug && p.title)
           .map((p) => ({
-            ...p,
+            ...withEnglishFallback(
+              p,
+              fallbackData.projects.find((f) => f.slug === p.slug) as
+                | Record<string, unknown>
+                | undefined,
+            ),
             featured: Boolean(p.featured),
             order: Number(p.order ?? 99),
             technologies: Array.isArray(p.technologies) ? p.technologies : [],
             accent: typeof p.accent === 'string' && p.accent ? p.accent : '#4ade80',
             coverUrl: urlFor(p.cover),
+            gallery: mapGallery(p.gallery),
           }))
       : fallbackData.projects;
 
     const certificates = nonEmpty(raw.certificates)
       ? raw.certificates.map((c) => ({
-          ...c,
+          ...withEnglishFallback(
+            c,
+            fallbackData.certificates.find(
+              (f) => f.order === Number(c.order ?? 99),
+            ) as Record<string, unknown> | undefined,
+          ),
           order: Number(c.order ?? 99),
           imageUrl: urlFor(c.image),
-          gallery: Array.isArray(c.gallery)
-            ? (c.gallery as Array<Record<string, unknown>>)
-                .map((item) => ({
-                  url: urlFor(item.image),
-                  alt: typeof item.alt === 'string' ? item.alt : undefined,
-                  caption:
-                    typeof item.caption === 'string' ? item.caption : undefined,
-                }))
-                .filter((item) => item.url)
-            : [],
+          gallery: mapGallery(c.gallery),
         }))
       : fallbackData.certificates;
 
@@ -130,11 +172,25 @@ export async function getPortfolioData(): Promise<PortfolioData> {
       settings: settings as PortfolioData['settings'],
       projects: projects as PortfolioData['projects'],
       skillGroups: nonEmpty(raw.skillGroups)
-        ? (raw.skillGroups as unknown as PortfolioData['skillGroups'])
+        ? (raw.skillGroups.map((g) =>
+            withEnglishFallback(
+              g,
+              fallbackData.skillGroups.find(
+                (f) => f.order === Number(g.order ?? 99),
+              ) as Record<string, unknown> | undefined,
+            ),
+          ) as unknown as PortfolioData['skillGroups'])
         : fallbackData.skillGroups,
       certificates: certificates as PortfolioData['certificates'],
       timeline: nonEmpty(raw.timeline)
-        ? (raw.timeline as unknown as PortfolioData['timeline'])
+        ? (raw.timeline.map((t) =>
+            withEnglishFallback(
+              t,
+              fallbackData.timeline.find(
+                (f) => f.order === Number(t.order ?? 99),
+              ) as Record<string, unknown> | undefined,
+            ),
+          ) as unknown as PortfolioData['timeline'])
         : fallbackData.timeline,
       socials: nonEmpty(raw.socials)
         ? (raw.socials as unknown as PortfolioData['socials'])

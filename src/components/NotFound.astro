@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPortfolioData } from '../lib/sanity';
+import { langPrefix, localizeData, ui, type Lang } from '../lib/i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'id' } = Astro.props;
+const t = ui[lang];
+
+const data = localizeData(await getPortfolioData(), lang);
+const { settings } = data;
+---
+
+<BaseLayout
+  title={t.notFoundTitle(settings.name)}
+  description={t.notFoundDesc}
+  name={settings.name}
+  headline={settings.headline}
+  email={settings.email}
+  location={settings.location}
+  statusBadge={settings.statusBadge}
+  socials={data.socials}
+  lang={lang}
+>
+  <div class="wrap" style="padding:5rem 0;text-align:center">
+    <p class="eyebrow">404</p>
+    <h1 style="font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-0.03em;margin:0.5rem 0">
+      {t.notFoundHeading}
+    </h1>
+    <p style="color:var(--muted);max-width:30rem;margin:0 auto 1.8rem">
+      {t.notFoundText}
+    </p>
+    <a class="btn btn-primary" href={`${langPrefix(lang)}/`}>{t.backHome}</a>
+  </div>
+</BaseLayout>

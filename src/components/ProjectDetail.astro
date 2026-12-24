@@ -1,0 +1,346 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from './ProjectCard.astro';
+import ProjectCover from './ProjectCover.astro';
+import type { Project, SiteSettings, SocialLink } from '../lib/types';
+import { langPrefix, projectPath, ui, type Lang } from '../lib/i18n';
+
+interface Props {
+  project: Project;
+  settings: SiteSettings;
+  socials: SocialLink[];
+  related: Project[];
+  prev: Project | null;
+  next: Project | null;
+  position: number;
+  total: number;
+  lang?: Lang;
+}
+
+const { project, settings, socials, related, prev, next, position, total, lang = 'id' } = Astro.props;
+const t = ui[lang];
+const prefix = langPrefix(lang);
+const categoryLabel: Record<Project['category'], string> = {
+  web: 'Web',
+  mobile: 'Mobile',
+  game: 'Game',
+  ai: 'AI',
+};
+
+const caseSections = [
+  { title: t.caseTitles[0], body: project.problem },
+  { title: t.caseTitles[1], body: project.role },
+  { title: t.caseTitles[2], body: project.process },
+  { title: t.caseTitles[3], body: project.result },
+].filter((section) => section.body);
+
+const galleryImages = (project.gallery ?? []).map((item) => ({
+  url: item.url,
+  alt: item.alt || project.title,
+  caption: item.caption || project.title,
+}));
+
+const facts = [
+  { label: t.factCategory, value: categoryLabel[project.category] },
+  { label: t.factProjectStatus, value: project.statusLabel },
+  { label: t.factPeriod, value: project.yearLabel },
+  { label: t.factFeatured, value: project.featured ? t.factFeaturedYes : t.factFeaturedNo },
+  { label: t.factTech, value: t.factTechValue(project.technologies.length) },
+].filter((fact) => fact.value);
+---
+
+<BaseLayout
+  title={`${project.title} — ${settings.name}`}
+  description={project.summary}
+  name={settings.name}
+  headline={settings.headline}
+  email={settings.email}
+  location={settings.location}
+  statusBadge={settings.statusBadge}
+  socials={socials}
+  ogImage={project.coverUrl}
+  lang={lang}
+>
+  <div class="detail-hero wrap">
+    <div class="detail-topbar">
+      <a class="back-link" href={`${prefix}/#karya`}>{t.backToWork}</a>
+      <span class="detail-position" aria-label={t.projectOf(position, total)}>
+        {String(position).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        <span class="detail-dots" aria-hidden="true">
+          {Array.from({ length: total }).map((_, i) => <i class={i + 1 === position ? 'on' : ''} />)}
+        </span>
+      </span>
+    </div>
+    <div class="card-meta" style="margin-top:1.2rem">
+      <span class="cat">{categoryLabel[project.category]}</span>
+      <span>{project.yearLabel}</span>
+      <span>{project.statusLabel}</span>
+      {project.featured && <span class="featured-tag">{t.featuredTag}</span>}
+    </div>
+    <h1>{project.title}</h1>
+    <p class="summary">{project.summary}</p>
+    <div class="hero-actions">
+      {
+        project.link && (
+          <a class="btn btn-primary" href={project.link} target="_blank" rel="noopener noreferrer">
+            {project.linkLabel || t.viewProject} ↗
+          </a>
+        )
+      }
+      <button class="btn btn-ghost copy-link" type="button" id="copy-link" data-copied={t.linkCopied}>
+        {t.copyProjectLink}
+      </button>
+      <a class="btn btn-ghost" href={`${prefix}/#kontak`}>{t.askAboutProject}</a>
+    </div>
+    <div class="detail-cover reveal">
+      <ProjectCover project={project} />
+      <span class="detail-cover-tag" aria-hidden="true">
+        {categoryLabel[project.category]} · {project.yearLabel}
+      </span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="detail-layout">
+      <div class="detail-main">
+        <div class="case-grid">
+          {
+            caseSections.map((section, i) => (
+              <article class="panel reveal">
+                <span class="case-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <h2>{section.title}</h2>
+                <p>{section.body}</p>
+              </article>
+            ))
+          }
+        </div>
+
+
+        {
+          galleryImages.length > 0 && (
+            <section class="project-gallery panel reveal" aria-label={t.galleryTitle}>
+              <p class="eyebrow">{t.galleryEyebrow}</p>
+              <h2>{t.galleryTitle}</h2>
+              <p>{t.galleryText}</p>
+              <div class="gallery-grid">
+                {galleryImages.map((image, i) => (
+                  <button
+                    type="button"
+                    class="gallery-item"
+                    data-lightbox
+                    data-gallery={JSON.stringify(galleryImages)}
+                    data-title={project.title}
+                    data-index={i}
+                    aria-label={t.galleryEnlarge(image.caption)}
+                    title={image.caption}
+                  >
+                    <img src={image.url} alt={image.alt} loading="lazy" />
+                    <span>{image.caption}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )
+        }
+        <section class="detail-tech panel reveal" aria-label={t.techTitle}>
+          <p class="eyebrow">{t.techEyebrow}</p>
+          <h2>{t.techTitle}</h2>
+          <p>{t.techText(project.technologies.length, project.title)}</p>
+          <div class="tech-spotlight">
+            {project.technologies.map((tech) => <span>{tech}</span>)}
+          </div>
+        </section>
+      </div>
+
+      <aside class="detail-aside">
+        <div class="panel fact-panel reveal">
+          <h2>{t.factsTitle}</h2>
+          <dl class="fact-list">
+            {
+              facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+            <div>
+              <dt>{t.factRole}</dt>
+              <dd>{project.role}</dd>
+            </div>
+          </dl>
+          {
+            project.link && (
+              <a
+                class="btn btn-primary fact-link"
+                href={project.link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {project.linkLabel || t.viewProject} ↗
+              </a>
+            )
+          }
+        </div>
+        <div class="panel aside-cta reveal">
+          <p class="eyebrow">{t.asideEyebrow}</p>
+          <h2>{t.asideTitle}</h2>
+          <p>{t.asideText(settings.statusBadge)}</p>
+          <a class="btn btn-ghost" href={`mailto:${settings.email}`}>{t.sendEmail}</a>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="detail-nav" aria-label={t.navProjectsAria}>
+      {
+        prev ? (
+          <a href={projectPath(lang, prev.slug)}>
+            <span class="detail-nav-cover">
+              <ProjectCover project={prev} />
+            </span>
+            <span>
+              <small>{t.prevProject}</small>
+              {prev.title}
+            </span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a href={projectPath(lang, next.slug)} class="detail-nav-next">
+            <span>
+              <small>{t.nextProject}</small>
+              {next.title}
+            </span>
+            <span class="detail-nav-cover">
+              <ProjectCover project={next} />
+            </span>
+          </a>
+        )
+      }
+    </nav>
+
+    {
+      related.length > 0 && (
+        <section class="related" aria-label={t.relatedAria}>
+          <div class="section-head reveal">
+            <p class="eyebrow">{t.relatedEyebrow}</p>
+            <h2>{t.relatedTitle}</h2>
+          </div>
+          <div class="archive-grid related-grid">
+            {related.map((item) => (
+              <ProjectCard project={item} lang={lang} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="panel contact-box detail-contact reveal" aria-label={t.detailContactAria}>
+      <p class="eyebrow">{t.detailContactEyebrow}</p>
+      <h2>{t.detailContactTitle}</h2>
+      <p>{t.detailContactText}</p>
+      <a class="btn btn-primary" href={`${prefix}/#kontak`}>{t.contactMe}</a>
+      <div class="social-row">
+        {
+          socials.map((social) => (
+            <a href={social.url} target="_blank" rel="noopener noreferrer">
+              {social.label}
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+
+
+  <dialog class="lightbox" id="gallery-lightbox" aria-label={t.lightboxAria}>
+    <button class="lightbox-close" type="button" aria-label={t.lightboxClose}>✕</button>
+    <button class="lightbox-nav lightbox-prev" type="button" aria-label={t.lightboxPrev}>‹</button>
+    <button class="lightbox-nav lightbox-next" type="button" aria-label={t.lightboxNext}>›</button>
+    <figure>
+      <img id="gallery-lightbox-img" src="" alt="" />
+      <figcaption>
+        <span id="gallery-lightbox-caption"></span>
+        <span class="lightbox-counter" id="gallery-lightbox-counter"></span>
+        <span class="lightbox-dots" id="gallery-lightbox-dots" aria-hidden="true"></span>
+      </figcaption>
+    </figure>
+  </dialog>
+
+  <script>
+    const copyLink = document.getElementById('copy-link');
+    copyLink?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        copyLink.textContent = copyLink.dataset.copied || '✓';
+      } catch {
+        copyLink.textContent = location.href;
+      }
+      setTimeout(() => (copyLink.textContent = 'Salin tautan proyek'), 2200);
+    });
+
+    // Lightbox galeri proyek: prev/next + keyboard + indikator
+    type GalleryImage = { url: string; alt: string; caption: string };
+    const lightbox = document.getElementById('gallery-lightbox') as HTMLDialogElement | null;
+    const lightboxImg = document.getElementById('gallery-lightbox-img') as HTMLImageElement | null;
+    const lightboxCaption = document.getElementById('gallery-lightbox-caption');
+    const lightboxCounter = document.getElementById('gallery-lightbox-counter');
+    const lightboxDots = document.getElementById('gallery-lightbox-dots');
+    const prevBtn = lightbox?.querySelector<HTMLButtonElement>('.lightbox-prev');
+    const nextBtn = lightbox?.querySelector<HTMLButtonElement>('.lightbox-next');
+    let gallery: GalleryImage[] = [];
+    let galleryIndex = 0;
+    let galleryTitle = '';
+    const showImage = (index: number) => {
+      if (!lightboxImg || gallery.length === 0) return;
+      galleryIndex = (index + gallery.length) % gallery.length;
+      const image = gallery[galleryIndex];
+      lightboxImg.src = image.url;
+      lightboxImg.alt = image.alt;
+      if (lightboxCaption) {
+        lightboxCaption.textContent =
+          gallery.length > 1 ? `${galleryTitle} — ${image.caption}` : galleryTitle;
+      }
+      if (lightboxCounter) {
+        lightboxCounter.textContent =
+          gallery.length > 1 ? `${galleryIndex + 1} / ${gallery.length}` : '';
+      }
+      if (lightboxDots) {
+        lightboxDots.innerHTML = gallery
+          .map((_, i) => `<i class="${i === galleryIndex ? 'on' : ''}"></i>`)
+          .join('');
+      }
+      const multi = gallery.length > 1;
+      if (prevBtn) prevBtn.hidden = !multi;
+      if (nextBtn) nextBtn.hidden = !multi;
+      if (lightboxDots) lightboxDots.hidden = !multi;
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-lightbox]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!lightbox) return;
+        try {
+          gallery = JSON.parse(button.dataset.gallery || '[]');
+        } catch {
+          gallery = [];
+        }
+        galleryTitle = button.dataset.title || '';
+        showImage(Number(button.dataset.index || 0));
+        lightbox.showModal();
+      });
+    });
+    prevBtn?.addEventListener('click', () => showImage(galleryIndex - 1));
+    nextBtn?.addEventListener('click', () => showImage(galleryIndex + 1));
+    lightbox?.addEventListener('keydown', (event) => {
+      if (gallery.length < 2) return;
+      if (event.key === 'ArrowLeft') showImage(galleryIndex - 1);
+      if (event.key === 'ArrowRight') showImage(galleryIndex + 1);
+    });
+    lightbox?.querySelector('.lightbox-close')?.addEventListener('click', () => lightbox.close());
+    lightbox?.addEventListener('click', (event) => {
+      if (event.target === lightbox) lightbox.close();
+    });
+  </script>
+</BaseLayout>

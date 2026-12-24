@@ -1,12 +1,14 @@
 ---
 import type { Project } from '../lib/types';
+import { projectPath, ui, type Lang } from '../lib/i18n';
 import ProjectCover from './ProjectCover.astro';
 
 interface Props {
   project: Project;
+  lang?: Lang;
 }
 
-const { project } = Astro.props;
+const { project, lang = 'id' } = Astro.props;
 const categoryLabel: Record<Project['category'], string> = {
   web: 'Web',
   mobile: 'Mobile',
@@ -17,7 +19,7 @@ const categoryLabel: Record<Project['category'], string> = {
 
 <a
   class="card reveal"
-  href={`/proyek/${project.slug}/`}
+  href={projectPath(lang, project.slug)}
   data-tilt
   data-category={project.category}
 >
@@ -36,6 +38,6 @@ const categoryLabel: Record<Project['category'], string> = {
     <div class="tech-row">
       {project.technologies.map((tech) => <span class="tech">{tech}</span>)}
     </div>
-    <span class="more">Baca case study →</span>
+    <span class="more">{ui[lang].readCase}</span>
   </div>
 </a>

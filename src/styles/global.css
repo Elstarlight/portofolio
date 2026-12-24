@@ -620,3 +620,43 @@ section { padding: 3.8rem 0 0.5rem; scroll-margin-top: 4.5rem; }
   .reveal { opacity: 1; transform: none; }
   .marquee-track { animation: none; }
 }
+
+/* ---------- Pengalih bahasa ID/EN ---------- */
+.lang-switch {
+  display: inline-flex; border: 1px solid var(--line); border-radius: 999px;
+  overflow: hidden; background: var(--surface);
+}
+.lang-switch a {
+  padding: 0.4rem 0.75rem; font-size: 0.85rem; font-weight: 700;
+  text-decoration: none; color: var(--muted); transition: all 0.18s ease;
+}
+.lang-switch a:hover { color: var(--text); }
+.lang-switch a.on { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- Galeri screenshot proyek ---------- */
+.project-gallery { margin-top: 1.2rem; }
+.project-gallery h2 { margin: 0 0 0.4rem; font-size: 1.3rem; letter-spacing: -0.01em; }
+.project-gallery > p { color: var(--muted); margin: 0 0 1rem; }
+.gallery-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.9rem;
+}
+.gallery-item {
+  position: relative; padding: 0; cursor: zoom-in; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2);
+  font: inherit; text-align: left; transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.gallery-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+.gallery-item img {
+  width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block;
+  transition: transform 0.35s ease;
+}
+.gallery-item:hover img { transform: scale(1.04); }
+.gallery-item span {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 1.4rem 0.7rem 0.5rem;
+  font-size: 0.82rem; font-weight: 650; color: #eef4ee;
+  background: linear-gradient(transparent, rgba(4, 8, 5, 0.78));
+}
+@media (max-width: 640px) {
+  .gallery-grid { grid-template-columns: 1fr 1fr; }
+  .lang-switch a { padding: 0.35rem 0.6rem; }
+}

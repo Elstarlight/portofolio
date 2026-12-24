@@ -77,6 +77,9 @@ export const certificate = defineType({
       initialValue: 99,
       validation: (rule) => rule.min(0),
     }),
+    defineField({ name: 'titleEn', title: 'Nama sertifikat / penghargaan (Inggris, opsional)', type: 'string', description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'issuerEn', title: 'Penerbit / penyelenggara (Inggris, opsional)', type: 'string', description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'descriptionEn', title: 'Deskripsi singkat (Inggris, opsional)', type: 'text', rows: 3, description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
   ],
   orderings: [
     { title: 'Urutan tampil', name: 'orderAsc', by: [{ field: 'order', direction: 'asc' }] },

@@ -109,6 +109,33 @@ export const project = defineType({
       ],
     }),
     defineField({
+      name: 'gallery',
+      title: 'Galeri screenshot',
+      type: 'array',
+      description:
+        'Screenshot atau GIF gameplay tambahan. Tampil sebagai galeri di halaman detail proyek; GIF tetap beranimasi. Bila kosong, galeri tidak ditampilkan.',
+      of: [
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Teks alternatif',
+              type: 'string',
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: 'caption',
+              title: 'Keterangan gambar',
+              type: 'string',
+              description: 'Contoh: Gameplay co-op, Panel owner',
+            }),
+          ],
+        },
+      ],
+    }),
+    defineField({
       name: 'accent',
       title: 'Warna aksen cover (hex)',
       type: 'string',
@@ -120,6 +147,15 @@ export const project = defineType({
           invert: false,
         }),
     }),
+    defineField({ name: 'titleEn', title: 'Judul proyek (Inggris, opsional)', type: 'string', description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'yearLabelEn', title: 'Label periode (Inggris, opsional)', type: 'string', description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'statusLabelEn', title: 'Label status (Inggris, opsional)', type: 'string', description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'summaryEn', title: 'Ringkasan (Inggris, opsional)', type: 'text', rows: 3, description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'problemEn', title: 'Case study: Masalahnya (Inggris, opsional)', type: 'text', rows: 4, description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'roleEn', title: 'Case study: Peranku (Inggris, opsional)', type: 'text', rows: 4, description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'processEn', title: 'Case study: Prosesnya (Inggris, opsional)', type: 'text', rows: 5, description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'resultEn', title: 'Case study: Hasilnya (Inggris, opsional)', type: 'text', rows: 4, description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
+    defineField({ name: 'linkLabelEn', title: 'Teks tombol link (Inggris, opsional)', type: 'string', description: 'Untuk halaman /en/. Kosong = halaman Inggris memakai teks Indonesia.' }),
   ],
   orderings: [
     {
