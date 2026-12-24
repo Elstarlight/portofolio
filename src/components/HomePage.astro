@@ -235,12 +235,12 @@ const filters = t.filters;
       <p class="eyebrow">{t.certsEyebrow}</p>
       <h2>{t.certsTitle}</h2>
     </div>
-    <div class="cert-grid">
+    <div class="cert-grid" id="cert-grid">
       {
-        data.certificates.map((cert) => {
+        data.certificates.map((cert, certIndex) => {
           const images = certImages(cert);
           return (
-            <article class="panel cert reveal">
+            <article class="panel cert reveal" hidden={certIndex >= 4}>
               {images.length > 0 && (
                 <>
                   <button
@@ -289,6 +289,32 @@ const filters = t.filters;
             </article>
           );
         })
+      }
+    </div>
+    <div class="archive-more">
+      <p
+        class="archive-count"
+        id="cert-count"
+        aria-live="polite"
+        data-template={t.certCount(0, 0).replace('0', '{shown}').replace('0', '{total}')}
+      >
+        {t.certCount(Math.min(4, data.certificates.length), data.certificates.length)}
+      </p>
+      {
+        data.certificates.length > 4 && (
+          <button
+            class="archive-toggle"
+            id="cert-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="cert-grid"
+            data-more={t.showMore}
+            data-less={t.showLess}
+          >
+            <span>{t.showMore}</span>
+            <span class="archive-chevron" aria-hidden="true">▾</span>
+          </button>
+        )
       }
     </div>
   </section>
@@ -467,6 +493,43 @@ const filters = t.filters;
       renderArchive();
     });
     renderArchive();
+
+    // Tampilkan lebih banyak pada sertifikat: awalnya 4 kartu pertama.
+    const CERT_LIMIT = 4;
+    const certCards = Array.from(
+      document.querySelectorAll<HTMLElement>('#cert-grid .cert'),
+    );
+    const certToggle = document.getElementById('cert-toggle') as HTMLButtonElement | null;
+    const certCount = document.getElementById('cert-count');
+    let certExpanded = false;
+
+    const renderCerts = () => {
+      const shown = certExpanded ? certCards.length : Math.min(CERT_LIMIT, certCards.length);
+      certCards.forEach((card, index) => {
+        card.hidden = index >= shown;
+        if (!card.hidden) card.classList.add('in');
+      });
+      if (certCount) {
+        certCount.textContent = (certCount.dataset.template || '')
+          .replace('{shown}', String(shown))
+          .replace('{total}', String(certCards.length));
+      }
+      if (certToggle) {
+        certToggle.hidden = certCards.length <= CERT_LIMIT;
+        certToggle.setAttribute('aria-expanded', String(certExpanded));
+        const label = certToggle.querySelector('span');
+        if (label) {
+          label.textContent = certExpanded
+            ? certToggle.dataset.less || ''
+            : certToggle.dataset.more || '';
+        }
+      }
+    };
+    certToggle?.addEventListener('click', () => {
+      certExpanded = !certExpanded;
+      renderCerts();
+    });
+    renderCerts();
 
     // Lightbox sertifikat: galeri dokumen dengan navigasi prev/next
     type CertImage = { url: string; alt: string; caption: string };

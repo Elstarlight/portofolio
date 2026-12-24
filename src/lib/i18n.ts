@@ -117,6 +117,8 @@ export const ui = {
     showLess: 'Tampilkan lebih sedikit',
     archiveCount: (shown: number, total: number) =>
       `Menampilkan ${shown} dari ${total} proyek`,
+    certCount: (shown: number, total: number) =>
+      `Menampilkan ${shown} dari ${total} sertifikat`,
     readCase: 'Baca case study →',
     journeyEyebrow: '02 — Perjalanan',
     journeyTitle: 'Perjalananku sejauh ini',
@@ -251,6 +253,8 @@ export const ui = {
     showLess: 'Show less',
     archiveCount: (shown: number, total: number) =>
       `Showing ${shown} of ${total} projects`,
+    certCount: (shown: number, total: number) =>
+      `Showing ${shown} of ${total} certificates`,
     readCase: 'Read case study →',
     journeyEyebrow: '02 — Journey',
     journeyTitle: 'My journey so far',

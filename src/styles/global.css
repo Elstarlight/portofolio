@@ -316,6 +316,8 @@ section { padding: 3.8rem 0 0.5rem; scroll-margin-top: 4.5rem; }
 /* Tanpa JS semua kartu arsip tetap terlihat dan kontrolnya disembunyikan */
 .no-js .archive-grid .card[hidden] { display: flex; }
 .no-js .archive-more { display: none; }
+.cert[hidden] { display: none; }
+.no-js .cert-grid .cert[hidden] { display: block; }
 
 /* ---------- Timeline ---------- */
 .timeline { position: relative; margin: 0; padding: 0 0 0 1.6rem; list-style: none; }
