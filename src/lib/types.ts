@@ -13,6 +13,7 @@ export interface SiteSettings {
   email: string;
   photoUrl?: string;
   photoAlt?: string;
+  cvUrl?: string;
 }
 
 export interface Project {

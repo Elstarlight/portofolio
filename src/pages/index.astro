@@ -66,6 +66,19 @@ const filters = [
         <div class="hero-actions">
           <a class="btn btn-primary" href="#karya">Lihat karyaku</a>
           <a class="btn btn-ghost" href="#kontak">Hubungi saya</a>
+          {
+            settings.cvUrl && (
+              <a
+                class="btn btn-ghost"
+                href={settings.cvUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+              >
+                Unduh CV
+              </a>
+            )
+          }
         </div>
       </div>
       {
@@ -289,7 +302,22 @@ const filters = [
         Saya sedang PKL di PT Afresto Sistem Indonesia dan terbuka untuk
         kolaborasi proyek web maupun game, atau sekadar ngobrol soal coding.
       </p>
-      <a class="btn btn-primary" href={`mailto:${settings.email}`}>Kirim email</a>
+      <div class="contact-actions">
+        <a class="btn btn-primary" href={`mailto:${settings.email}`}>Kirim email</a>
+        {
+          settings.cvUrl && (
+            <a
+              class="btn btn-ghost"
+              href={settings.cvUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+            >
+              Unduh CV
+            </a>
+          )
+        }
+      </div>
       <div class="social-row">
         <button class="copy-email" id="copy-email" type="button" data-email={settings.email}>
           Salin email

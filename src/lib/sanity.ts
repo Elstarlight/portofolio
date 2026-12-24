@@ -37,7 +37,8 @@ const QUERY = /* groq */ `{
     name, headline, roles, tagline, about, location, education,
     statusBadge, statusDetail, email,
     "photoUrl": photo.asset->url,
-    "photoAlt": photo.alt
+    "photoAlt": photo.alt,
+    "cvUrl": cvFile.asset->url
   },
   "projects": *[_type == "project"] | order(order asc){
     "slug": slug.current,

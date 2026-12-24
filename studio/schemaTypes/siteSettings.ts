@@ -60,6 +60,14 @@ export const siteSettings = defineType({
       validation: (rule) => rule.email(),
     }),
     defineField({
+      name: 'cvFile',
+      title: 'File CV (PDF)',
+      type: 'file',
+      description:
+        'Upload CV terbaru dalam format PDF. Tombol "Unduh CV" di website hanya tampil bila file ini terisi.',
+      options: { accept: '.pdf' },
+    }),
+    defineField({
       name: 'photo',
       title: 'Foto profil',
       type: 'image',
