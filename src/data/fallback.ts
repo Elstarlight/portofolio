@@ -120,7 +120,7 @@ export const fallbackData: PortfolioData = {
       slug: 'aplikasi-manajemen-keuangan',
       title: 'KeuanganKu — Aplikasi Manajemen Keuangan Pribadi',
       category: 'mobile',
-      featured: true,
+      featured: false,
       order: 5,
       yearLabel: '2026 · v6.2',
       statusLabel: 'Rilis Android · Offline',
