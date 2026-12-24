@@ -47,7 +47,7 @@ export const fallbackData: PortfolioData = {
         'Dibangun bertahap per fitur dengan pengujian otomatis di tiap tahap: katalog dan varian produk ala marketplace, checkout dengan Midtrans, ongkir dan resi otomatis Biteship, login Google, verifikasi dua langkah (2FA) untuk staf, sampai audit dan perbaikan keamanan.',
       result:
         'Satu aplikasi e-commerce utuh dari sisi pelanggan sampai panel pengelolaan, dengan alur pembayaran dan pengiriman yang terhubung ke layanan sungguhan dan fondasi keamanan yang serius untuk ukuran toko online.',
-      technologies: ['Laravel', 'PHP', 'MySQL', 'Tailwind CSS', 'REST API'],
+      technologies: ['Laravel', 'PHP', 'PostgreSQL', 'Tailwind CSS', 'REST API'],
       accent: '#4ade80',
     },
     {
@@ -208,7 +208,7 @@ export const fallbackData: PortfolioData = {
       title: 'Backend & Database',
       description:
         'Merancang struktur database dan aliran data, serta menghubungkan aplikasi ke REST API pihak ketiga.',
-      skills: ['Node.js', 'Express.js', 'MySQL', 'REST API', 'Database Design'],
+      skills: ['Node.js', 'Express.js', 'PostgreSQL', 'MySQL', 'REST API', 'Database Design'],
       order: 2,
     },
     {
